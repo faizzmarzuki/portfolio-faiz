@@ -222,6 +222,14 @@ body {
     transform: translate(calc(var(--x) * var(--spread)), var(--y)) rotate(calc(var(--r) * 1.4)) scale(1.06);
   }
   .folder__item img { width: 100%; height: auto; filter: drop-shadow(0 6px 20px rgb(0 0 0 / 0.08)); }
+  /* The 3D models are drawn here, over the images they replace. */
+  .folder__canvas {
+    position: absolute;
+    inset: -100px -130px 0;
+    pointer-events: none;
+  }
+  .folder__canvas canvas { display: block; }
+  .folder[data-ready] .folder__item img { opacity: 0; }
   .folder__name {
     position: absolute;
     left: 50%;
@@ -238,12 +246,12 @@ body {
     transition: opacity 0.2s;
   }
   /* Two rows, so neighbouring names don't collide. */
-  .folder__item:nth-child(odd) .folder__name { bottom: calc(100% + 30px); }
+  .folder__item:nth-child(even) .folder__name { bottom: calc(100% + 30px); }
   .folder[data-open="true"] .folder__name { opacity: 1; transition-delay: 0.18s; }
   @media (max-width: 600px) {
     .folder { --spread: 0.8; scale: 0.85; }
     .folder__item img { scale: 0.8; }
-    .folder__item:nth-child(odd) .folder__name { bottom: calc(100% + 46px); }
+    .folder__item:nth-child(even) .folder__name { bottom: calc(100% + 46px); }
   }
   @media (max-width: 360px) {
     .folder { --spread: 0.66; }
@@ -282,21 +290,63 @@ body {
     color: #f2f2f3;
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 10px 30px rgb(0 0 0 / 0.25);
   }
+
+  /* Liquid glass bottom bar */
+  .glass {
+    --tint: rgb(255 255 255 / 0.5);
+    --pill: rgb(255 255 255 / 0.75);
+    --rim: rgb(255 255 255 / 0.95);
+    --edge: rgb(0 0 0 / 0.1);
+    border-radius: 999px;
+    color: var(--fg);
+    box-shadow: 0 0 0 0.5px var(--edge), 0 2px 6px rgb(0 0 0 / 0.08), 0 14px 36px rgb(0 0 0 / 0.18);
+  }
+  .dark .glass {
+    --tint: rgb(30 30 36 / 0.5);
+    --pill: rgb(255 255 255 / 0.17);
+    --rim: rgb(255 255 255 / 0.42);
+    --edge: rgb(255 255 255 / 0.14);
+  }
+  .glass__lens {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 45%), var(--tint);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+    /* Light caught on the rim: bright top left, answered bottom right. */
+    box-shadow: inset 1.5px 1.5px 1px -0.5px var(--rim), inset -1.5px -1.5px 1px -0.5px var(--rim),
+      inset 0 0 10px rgb(255 255 255 / 0.18), inset 0 -6px 12px -6px rgb(0 0 0 / 0.12);
+  }
+  .glass__lens[data-refract] { backdrop-filter: url(#glass-lens) blur(3px) saturate(1.8); }
+  .glass__pill {
+    background: var(--pill);
+    box-shadow: inset 0 1px 1px var(--rim), inset 0 -1px 1px rgb(255 255 255 / 0.2),
+      0 0 0 0.5px var(--edge), 0 2px 8px rgb(0 0 0 / 0.12);
+  }
   .dock-item {
     position: relative;
     display: flex;
-    height: 34px;
+    height: 38px;
     align-items: center;
     gap: 6px;
-    border-radius: 10px;
-    padding: 0 11px;
-    font-size: 12px;
+    border-radius: 999px;
+    padding: 0 14px;
+    font-size: 13px;
     font-weight: 500;
-    transition: color 0.2s, background-color 0.2s;
+    transition: background-color 0.2s, scale 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
   }
-  .dock-item:hover { background: rgb(255 255 255 / 0.08); }
-  .dock-item[aria-current] { color: #0d0d0d; background: none; }
-  .dock-item[aria-pressed="true"] { background: #1f7ae0; }
+  .dock-item:hover { background: rgb(128 128 128 / 0.16); }
+  .dock-item:active { scale: 0.94; }
+  .dock-item[aria-current] { background: none; }
+  .dock-item[aria-pressed="true"] {
+    background: linear-gradient(#2f86e6, #1c6fd0);
+    color: #fff;
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.55), 0 2px 8px rgb(20 90 180 / 0.35);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .dark .glass { --tint: var(--card); }
+  }
 
   .faiz-cursor {
     position: fixed;
@@ -330,4 +380,58 @@ body {
   }
   .faiz-cursor { transform: translate(12vw, 62vh); }
   .chaos [data-reveal] { rotate: none; translate: none; }
+}
+
+/* Bib and shoe: under the text on small screens, floating in the side margins on wide ones. */
+.gear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.gear__item img {
+  width: 100%;
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.22));
+}
+.gear--bib {
+  width: 40%;
+  max-width: 190px;
+  rotate: -7deg;
+}
+.gear--shoe {
+  width: 50%;
+  max-width: 250px;
+  rotate: -9deg;
+}
+/* Paper lies close to the page, so its shadow is tighter than the bib's. */
+.gear--shoe img {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.28)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
+}
+@media (pointer: fine) {
+  .gear__item img {
+    cursor: grab;
+  }
+  .gear__item img:active {
+    cursor: grabbing;
+  }
+}
+@media (min-width: 1140px) {
+  .gear__item {
+    position: absolute;
+    z-index: 1;
+  }
+  .gear--bib {
+    width: 190px;
+    right: calc(100% + 36px);
+    bottom: -40px;
+  }
+  .gear--shoe {
+    width: 230px;
+    max-width: none;
+    left: calc(100% + 20px);
+    bottom: -20px;
+  }
 }

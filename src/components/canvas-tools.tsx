@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   IconArrowUp,
@@ -250,6 +250,53 @@ function Pin() {
   );
 }
 
+/** Bends the page behind the bar's edges like a lens. Only Chromium can filter a backdrop through SVG. */
+function GlassLens() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    if (!("userAgentData" in navigator)) return; // Elsewhere the CSS blur stands in.
+    const el = ref.current!;
+    const observer = new ResizeObserver(() => setSize({ w: el.offsetWidth, h: el.offsetHeight }));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Red shifts sideways, blue shifts vertically; the blurred grey middle leaves the page undistorted.
+  const map =
+    size &&
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size.w}" height="${size.h}"><defs><linearGradient id="x"><stop stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#00f"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="7" y="7" width="${size.w - 14}" height="${size.h - 14}" rx="${size.h / 2 - 7}" fill="#800080" style="filter:blur(5px)"/></svg>`;
+
+  return (
+    <>
+      {size && map && (
+        <svg aria-hidden width="0" height="0" className="absolute">
+          <filter id="glass-lens" colorInterpolationFilters="sRGB">
+            <feImage
+              href={`data:image/svg+xml,${encodeURIComponent(map)}`}
+              x="0"
+              y="0"
+              width={size.w}
+              height={size.h}
+              preserveAspectRatio="none"
+              result="map"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="map"
+              scale="-46"
+              xChannelSelector="R"
+              yChannelSelector="B"
+            />
+          </filter>
+        </svg>
+      )}
+      <span ref={ref} aria-hidden className="glass__lens" data-refract={size ? "" : undefined} />
+    </>
+  );
+}
+
 export function CanvasTools() {
   const active = useActiveSection();
   const { target, toggle } = useThemeSwitch();
@@ -313,8 +360,9 @@ export function CanvasTools() {
       <motion.nav
         layoutRoot
         aria-label="Page"
-        className="panel fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit items-center gap-0.5 rounded-2xl p-[5px]"
+        className="glass fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit items-center gap-0.5 p-[5px]"
       >
+        <GlassLens />
         {sections.map(({ id, label }) => (
           <a
             key={id}
@@ -325,14 +373,15 @@ export function CanvasTools() {
             {active === id && (
               <motion.span
                 layoutId="dock-ink"
-                className="absolute inset-0 rounded-[10px] bg-white"
+                className="glass__pill absolute inset-0"
+                style={{ borderRadius: 999 }}
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
             <span className="relative">{label}</span>
           </a>
         ))}
-        <span className="mx-1 h-5 w-px bg-white/15" />
+        <span className="mx-1 h-5 w-px bg-current opacity-15" />
         <button
           type="button"
           className="dock-item"

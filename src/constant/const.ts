@@ -1,6 +1,7 @@
 export const avatar =
   "https://avatars.githubusercontent.com/u/67745594?s=400&v=4";
 
+export const email = "faizz.marzukii@gmail.com";
 export const LinkedIn = "https://www.linkedin.com/in/faizzmarzuki/";
 export const Twitter = "https://x.com/0x4ca";
 export const Github = "https://github.com/faizzmarzuki";
@@ -47,17 +48,15 @@ export const experience = [
 
 /** Strings are plain text; objects are the dotted words that pop an emoji. */
 export const offTheClock: (string | { word: string; emoji: string })[] = [
-  "Outside work, I join ",
-  { word: "hackathons", emoji: "🏆" },
-  ", keep ",
+  "Outside work, I’m ",
+  { word: "always running", emoji: "🏃" },
+  " in my ",
+  { word: "ASICS Metaspeed Sky Tokyo", emoji: "👟" },
+  ", with ",
   { word: "Clairo", emoji: "🎧" },
-  " on repeat, and still blame ",
+  " on repeat. I still blame ",
   { word: "Blackshot", emoji: "🎮" },
-  " for getting me into computers. Next on the list: ",
-  { word: "Iceland", emoji: "🏔️" },
-  " and ",
-  { word: "Japan", emoji: "🗻" },
-  ".",
+  " for getting me into computers.",
 ];
 
 /** Rows of the "Variables" panel; keep in step with globals.css. */

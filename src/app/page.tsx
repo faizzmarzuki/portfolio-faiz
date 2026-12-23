@@ -1,13 +1,17 @@
 import Image from "next/image";
+import { unstable_cache } from "next/cache";
 import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from "@tabler/icons-react";
 import { CanvasTools } from "@/components/canvas-tools";
 import { ChaosButton } from "@/components/chaos-button";
+import { LastPlayed } from "@/components/last-played";
 import { NowCard } from "@/components/now-card";
 import { Reveal } from "@/components/reveal";
+import { RunningGear } from "@/components/running-gear";
 import { Selection } from "@/components/selection";
 import { ToolkitFolder } from "@/components/toolkit-folder";
 import {
   avatar,
+  email,
   experience,
   Github,
   intro,
@@ -15,12 +19,16 @@ import {
   offTheClock,
   Twitter,
 } from "@/constant/const";
+import { getLastPlayed } from "@/lib/spotify";
 
 const socials = [
   { name: "LinkedIn", href: LinkedIn, Icon: IconBrandLinkedin },
   { name: "GitHub", href: Github, Icon: IconBrandGithub },
   { name: "X", href: Twitter, Icon: IconBrandX },
 ];
+
+// One answer for every visitor for 5 minutes, to stay inside Spotify's request limit.
+const lastPlayed = unstable_cache(getLastPlayed, ["last-played"], { revalidate: 300 });
 
 async function getWeather() {
   try {
@@ -62,7 +70,7 @@ function Row({
 }
 
 export default async function Home() {
-  const weather = await getWeather();
+  const [weather, track] = await Promise.all([getWeather(), lastPlayed()]);
 
   return (
     <div className="relative overflow-x-clip">
@@ -97,8 +105,8 @@ export default async function Home() {
               </Reveal>
             ))}
             <Reveal delay={0.3} className="mt-7">
-              <a href={LinkedIn} target="_blank" rel="noreferrer" className="cta">
-                Message me on LinkedIn
+              <a href={`mailto:${email}`} className="cta">
+                Email me
               </a>
             </Reveal>
           </div>
@@ -106,6 +114,7 @@ export default async function Home() {
 
         <Row label="Now">
           <NowCard weather={weather} />
+          {track && <LastPlayed track={track} />}
         </Row>
 
         <Row label="Toolkit">
@@ -139,20 +148,23 @@ export default async function Home() {
           </ul>
         </Row>
 
-        <Row label="Off the clock">
-          <p className="leading-8 text-soft">
-            {offTheClock.map((part) =>
-              typeof part === "string" ? (
-                part
-              ) : (
-                <span key={part.word} className="pop dotted-word" tabIndex={0}>
-                  {part.word}
-                  <span aria-hidden className="pop__emoji">{part.emoji}</span>
-                </span>
-              )
-            )}
-          </p>
-        </Row>
+        <div className="relative">
+          <Row label="Off the clock">
+            <p className="leading-8 text-soft">
+              {offTheClock.map((part) =>
+                typeof part === "string" ? (
+                  part
+                ) : (
+                  <span key={part.word} className="pop dotted-word" tabIndex={0}>
+                    {part.word}
+                    <span aria-hidden className="pop__emoji">{part.emoji}</span>
+                  </span>
+                )
+              )}
+            </p>
+          </Row>
+          <RunningGear />
+        </div>
 
         <Row id="team" label="Team">
           <article className="surface group relative flex gap-3 p-4">

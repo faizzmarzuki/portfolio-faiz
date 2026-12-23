@@ -1,0 +1,106 @@
+"use client";
+
+import { IconPlayerPauseFilled, IconPlayerPlayFilled } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Track } from "@/lib/spotify";
+
+type Controller = {
+  play(): void;
+  togglePlay(): void;
+  destroy(): void;
+  addListener(event: "ready", cb: () => void): void;
+  addListener(event: "playback_update", cb: (e: { data: { isPaused: boolean } }) => void): void;
+};
+type SpotifyApi = {
+  createController(
+    el: HTMLElement,
+    options: { uri: string; width: string; height: number },
+    cb: (controller: Controller) => void
+  ): void;
+};
+declare global {
+  interface Window {
+    onSpotifyIframeApiReady?: (api: SpotifyApi) => void;
+  }
+}
+
+let api: Promise<SpotifyApi> | undefined;
+function loadApi() {
+  return (api ??= new Promise((resolve) => {
+    window.onSpotifyIframeApiReady = resolve;
+    const script = document.createElement("script");
+    script.src = "https://open.spotify.com/embed/iframe-api/v1";
+    script.async = true;
+    document.body.append(script);
+  }));
+}
+
+export function LastPlayed({ track }: { track: Track }) {
+  const host = useRef<HTMLDivElement>(null);
+  const player = useRef<Controller | null>(null);
+  const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    let gone = false;
+    const waiting = new AbortController();
+    // Spotify swaps this element for its iframe, so React must not own it.
+    const slot = host.current!.appendChild(document.createElement("div"));
+
+    loadApi().then((spotify) => {
+      if (gone) return;
+      spotify.createController(slot, { uri: track.uri, width: "100%", height: 80 }, (c) => {
+        if (gone) return c.destroy();
+        player.current = c;
+        c.addListener("ready", () => {
+          setReady(true);
+          c.play();
+        });
+        c.addListener("playback_update", ({ data }) => {
+          setPlaying(!data.isPaused);
+          if (!data.isPaused) waiting.abort(); // It started: never restart it after a pause.
+        });
+      });
+    });
+
+    // Browsers mute pages until the visitor does something, so try again on their first click or key.
+    const start = (e: Event) => {
+      if ((e.target as Element).closest?.("[data-song]")) return;
+      player.current?.play();
+    };
+    addEventListener("click", start, { signal: waiting.signal });
+    addEventListener("keydown", start, { signal: waiting.signal });
+
+    return () => {
+      gone = true;
+      waiting.abort();
+      player.current?.destroy();
+      player.current = null;
+      host.current?.replaceChildren();
+    };
+  }, [track.uri]);
+
+  const Icon = playing ? IconPlayerPauseFilled : IconPlayerPlayFilled;
+  return (
+    <div className="surface mt-3 p-4">
+      <p className="mb-3 text-sm text-soft">Last played on my Spotify</p>
+      {/* A dark page would paint white corners behind the light iframe. */}
+      <div ref={host} className="h-20 [color-scheme:light]" />
+      {/* Reveal animates an ancestor, which would trap a fixed button inside this card. */}
+      {ready && createPortal(
+        <button
+          data-song
+          type="button"
+          onClick={() => player.current?.togglePlay()}
+          aria-label={`${playing ? "Pause" : "Play"} ${track.name} by ${track.artist}`}
+          className="surface fixed left-4 top-4 z-40 flex h-10 max-w-56 items-center gap-2 px-3 text-sm font-medium"
+        >
+          <Icon size={16} className="shrink-0" />
+          <span className="truncate max-sm:hidden">{track.name}</span>
+        </button>,
+        document.body
+      )}
+    </div>
+  );
+}
