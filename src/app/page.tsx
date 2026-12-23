@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { unstable_cache } from "next/cache";
 import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from "@tabler/icons-react";
+import { AboutIntro } from "@/components/about-intro";
 import { CanvasTools } from "@/components/canvas-tools";
 import { ChaosButton } from "@/components/chaos-button";
 import { LastPlayed } from "@/components/last-played";
@@ -10,11 +11,11 @@ import { RunningGear } from "@/components/running-gear";
 import { Selection } from "@/components/selection";
 import { ToolkitFolder } from "@/components/toolkit-folder";
 import {
+  album,
   avatar,
   email,
   experience,
   Github,
-  intro,
   LinkedIn,
   offTheClock,
   Twitter,
@@ -75,35 +76,32 @@ export default async function Home() {
   return (
     <div className="relative overflow-x-clip">
       <main className="mx-auto w-full max-w-[597px] px-4 pt-[100px]">
-        <section id="about" className="row">
-          <div className="max-sm:hidden" />
-          <div>
-            <Reveal className="relative w-fit">
+        <section id="about" className="row relative">
+          <Reveal className="z-10 max-sm:absolute max-sm:right-0 max-sm:top-0">
+            <a
+              href={album.href}
+              target="_blank"
+              rel="noreferrer"
+              className="block w-[84px] sm:w-[116px]"
+            >
               <Image
-                src={avatar}
-                alt="Faiz Marzuki"
-                width={56}
-                height={56}
+                src={album.cover}
+                alt={`${album.name} by ${album.artist}, album cover`}
+                width={232}
+                height={232}
                 priority
-                className="rounded-full"
+                className="rounded"
               />
-              <Selection label="Image" className="selection--green" />
-            </Reveal>
-            <Reveal delay={0.05} className="mt-8">
-              <h1 className="w-fit rounded-full bg-chip px-2.5 py-1 text-sm font-medium">
-                About
-              </h1>
-            </Reveal>
-            <Reveal delay={0.1} className="mt-3">
-              <p className="text-[22px] font-medium leading-[27.5px] tracking-[-0.02em]">
-                {intro.claim}
-              </p>
-            </Reveal>
-            {intro.paragraphs.map((text, i) => (
-              <Reveal key={text} delay={0.15 + i * 0.05} className="mt-4">
-                <p className="leading-6 text-soft">{text}</p>
-              </Reveal>
-            ))}
+              <span className="mt-2 block text-xs leading-4 text-soft">
+                On repeat
+                <span className="block font-medium text-fg">
+                  {album.name}, {album.artist}
+                </span>
+              </span>
+            </a>
+          </Reveal>
+          <div>
+            <AboutIntro />
             <Reveal delay={0.3} className="mt-7">
               <a href={`mailto:${email}`} className="cta">
                 Email me
@@ -197,9 +195,12 @@ export default async function Home() {
       </main>
 
       <footer className="mx-auto max-w-[1360px] px-4 pb-36 pt-40 sm:px-6">
-        <Reveal className="relative mx-2">
+        <Reveal className="group relative mx-2">
           <p className="footer-name">Faiz Marzuki</p>
-          <Selection label="Frame 1999" className="selection--purple" />
+          <Selection
+            label="Frame 1999"
+            className="selection--purple opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+          />
         </Reveal>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-6">
           <div className="flex gap-3">

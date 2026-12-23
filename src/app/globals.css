@@ -117,6 +117,11 @@ body {
     background: #fff;
     border: 1.5px solid var(--tone);
   }
+  /* The visitor can drag these handles; each is easier to hit than it looks. */
+  .selection--resize i { pointer-events: auto; touch-action: none; }
+  .selection--resize i::after { content: ""; position: absolute; inset: -8px; }
+  .selection--resize i:is(:nth-child(1), :nth-child(4)) { cursor: nwse-resize; }
+  .selection--resize i:is(:nth-child(2), :nth-child(3)) { cursor: nesw-resize; }
   .selection i:nth-child(1) { left: -4px; top: -4px; }
   .selection i:nth-child(2) { right: -4px; top: -4px; }
   .selection i:nth-child(3) { left: -4px; bottom: -4px; }
@@ -356,6 +361,20 @@ body {
     pointer-events: none;
     animation: drift 34s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
+  .faiz-cursor, .agent-cursor { transition: opacity 0.2s; }
+  /* One Faiz at a time: he is either drifting, editing About, or in the Variables panel. */
+  [data-faiz-busy] .faiz-cursor,
+  :root:has(.variables) .agent-cursor { opacity: 0; }
+  .agent-cursor, .visitor-cursor {
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  .agent-cursor { position: absolute; z-index: 20; }
+  .visitor-cursor { position: fixed; z-index: 60; }
+  .retype { background: rgb(134 56 229 / 0.25); color: inherit; }
+  .caret { border-left: 2px solid var(--accent); }
+  .own-cursor, .own-cursor * { cursor: none !important; }
   /* Stays in the side margins, crossing the column only in transit. */
   @keyframes drift {
     0%, 100% { transform: translate(12vw, 62vh); }

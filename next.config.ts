@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
         hostname: "avatars.githubusercontent.com",
         pathname: "/u/67745594",
       },
+      { protocol: "https", hostname: "i.scdn.co", pathname: "/image/**" },
     ],
   },
 };

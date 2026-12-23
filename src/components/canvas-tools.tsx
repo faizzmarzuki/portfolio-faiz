@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import {
   IconArrowUp,
   IconMessageCircle,
@@ -23,7 +23,7 @@ const sections = [
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Cursor({ name, color }: { name?: string; color: string }) {
+export function Cursor({ name, color }: { name?: string; color: string }) {
   return (
     <span className="flex items-start drop-shadow-md">
       <svg width="18" height="20" viewBox="0 0 18 20" fill={color} stroke="#fff" strokeWidth="1.5">
@@ -38,6 +38,51 @@ function Cursor({ name, color }: { name?: string; color: string }) {
         </span>
       )}
     </span>
+  );
+}
+
+/** Replaces the visitor's mouse pointer with one like Faiz's. Touch screens never see it. */
+function VisitorCursor() {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const [shown, setShown] = useState(false);
+  const [clickable, setClickable] = useState(false);
+
+  useEffect(() => {
+    const page = document.documentElement;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return hide();
+      const el = e.target as Element;
+      x.set(e.clientX);
+      y.set(e.clientY);
+      // Text boxes keep the normal text pointer; the Spotify frame draws its own.
+      const own = !el.closest?.("input, iframe");
+      page.classList.toggle("own-cursor", own);
+      setShown(own);
+      setClickable(!!el.closest?.("a, button, .selection--resize i, .gear__item"));
+    };
+    const hide = () => {
+      page.classList.remove("own-cursor");
+      setShown(false);
+    };
+    // "over" also fires on entering the iframe, where moves stop arriving.
+    addEventListener("pointermove", move);
+    addEventListener("pointerover", move);
+    page.addEventListener("pointerleave", hide);
+    return () => {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerover", move);
+      page.removeEventListener("pointerleave", hide);
+      hide();
+    };
+  }, [x, y]);
+
+  return (
+    <motion.div aria-hidden className="visitor-cursor" style={{ x, y }} hidden={!shown}>
+      <div className={`origin-top-left transition-transform ${clickable ? "scale-125" : ""}`}>
+        <Cursor name="You" color="#1f7ae0" />
+      </div>
+    </motion.div>
   );
 }
 
@@ -62,7 +107,7 @@ function VariablesPanel({ target }: { target: "light" | "dark" }) {
   return (
     <motion.div
       aria-hidden
-      className="panel fixed right-4 top-[60px] z-50 w-[320px] rounded-2xl p-3 text-xs"
+      className="variables panel fixed right-4 top-[60px] z-50 w-[320px] rounded-2xl p-3 text-xs"
       initial={{ opacity: 0, y: -8, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.97 }}
@@ -334,6 +379,8 @@ export function CanvasTools() {
           <Cursor name="Faiz" color="#8638e5" />
         </div>
       </div>
+
+      <VisitorCursor />
 
       <div className="fixed right-4 top-4 z-50 flex gap-2">
         <div aria-hidden className="panel flex h-9 items-center rounded-full px-1.5">

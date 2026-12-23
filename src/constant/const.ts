@@ -13,6 +13,22 @@ export const intro = {
     "I got here through online games and my first paid tech job, an AR learning project built in Unity. Before that I was the typical StackOverflow explorer, fixing PHP and HTML with almost no coding background.",
     "Since then I’ve built for companies, and for clients under my own name, Aztech IT Solutions. Now I’m going deeper into the financial domain, supporting banking software at Silverlake Axis.",
   ],
+  /** What Faiz's cursor retypes the text above into, line for line. */
+  short: {
+    claim: "Full Stack & Finance Engineer.",
+    paragraphs: [
+      "I care about the whole stack: interface, API and database.",
+      "Online games got me into this. My first paid tech job was an AR project in Unity.",
+      "Now I support banking software at Silverlake Axis, and build for clients as Aztech IT Solutions.",
+    ],
+  },
+};
+
+export const album = {
+  name: "Charm",
+  artist: "Clairo",
+  href: "https://open.spotify.com/album/1KNUCVXgIxKUGiuEB8eG0i",
+  cover: "https://i.scdn.co/image/ab67616d0000b273193c2fafdce8f116b5ca0a78",
 };
 
 export const experience = [
