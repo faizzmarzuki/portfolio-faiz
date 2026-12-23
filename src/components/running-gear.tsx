@@ -1,22 +1,25 @@
 "use client";
 
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import Image from "next/image";
 import { useEffect, useState } from "react";
+import { album } from "@/constant/const";
 
 const gear = [
-  { src: "/running/bib.webp", alt: "Running bib that reads Faiz, always running", width: 640, height: 520, depth: 14, className: "gear--bib" },
-  { src: "/running/shoe-cutout.webp", alt: "Paper cut-out photo of a white and cobalt blue ASICS Metaspeed Sky Tokyo running shoe", width: 934, height: 468, depth: -22, className: "gear--shoe" },
+  { src: album.cover, alt: `${album.name} by ${album.artist}, album cover cut out of paper`, width: 280, height: 280, depth: -10, className: "gear--album" },
+  { src: "/running/bib.webp", alt: "Running bib that reads Faiz, always running", width: 320, height: 260, depth: 14, className: "gear--bib" },
+  { src: "/running/xtep-cutout.webp", alt: "Xtep running shoe cut out of paper", width: 935, height: 445, depth: 10, className: "gear--xtep" },
+  { src: "/running/medal-cutout.webp", alt: "Pos Malaysia Run 2026 finisher medal cut out of paper", width: 936, height: 1117, depth: -12, className: "gear--medal" },
 ];
 
 export function RunningGear() {
   const px = useMotionValue(0);
   const py = useMotionValue(0);
-  // Touch screens keep the images still: dragging would block scrolling.
-  const [mouse, setMouse] = useState(false);
+  const [mouse, setMouse] = useState(false); // Touch keeps scrolling the page instead of dragging.
+
+  useEffect(() => setMouse(matchMedia("(pointer: fine)").matches), []);
 
   useEffect(() => {
-    if (!matchMedia("(pointer: fine)").matches) return;
-    setMouse(true);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const move = (e: PointerEvent) => {
       px.set(e.clientX / innerWidth - 0.5);
@@ -28,8 +31,8 @@ export function RunningGear() {
 
   return (
     <div className="gear">
-      {gear.map((item) => (
-        <Item key={item.src} {...item} px={px} py={py} drag={mouse} />
+      {gear.map((item, i) => (
+        <Item key={item.src} {...item} px={px} py={py} mouse={mouse} delay={i * 0.07} />
       ))}
     </div>
   );
@@ -40,27 +43,31 @@ function Item({
   className,
   px,
   py,
-  drag,
+  mouse,
+  delay,
   ...img
 }: (typeof gear)[number] & {
   px: ReturnType<typeof useMotionValue<number>>;
   py: ReturnType<typeof useMotionValue<number>>;
-  drag: boolean;
+  mouse: boolean;
+  delay: number;
 }) {
   const spring = { stiffness: 60, damping: 18 };
   const x = useSpring(useTransform(px, (v) => v * depth), spring);
   const y = useSpring(useTransform(py, (v) => v * depth), spring);
 
   return (
-    <motion.div className={`gear__item ${className}`} style={{ x, y }}>
-      <motion.img
-        {...img}
-        loading="lazy"
-        draggable={false}
-        drag={drag}
-        dragMomentum={false}
-        whileDrag={{ scale: 1.05 }}
-      />
+    <motion.div
+      className={`gear__item ${className}`}
+      style={{ x, y }}
+      initial={{ opacity: 0, scale: 0.4 }}
+      animate={{ opacity: 1, scale: 1, transition: { type: "spring", stiffness: 320, damping: 20, delay } }}
+    >
+      <motion.div className="gear__drag" drag={mouse} dragMomentum={false} whileDrag={{ scale: 1.05 }}>
+        <div className="gear__cut">
+          <Image {...img} alt={img.alt} sizes="180px" draggable={false} />
+        </div>
+      </motion.div>
     </motion.div>
   );
 }

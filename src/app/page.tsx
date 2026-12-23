@@ -7,11 +7,9 @@ import { ChaosButton } from "@/components/chaos-button";
 import { LastPlayed } from "@/components/last-played";
 import { NowCard } from "@/components/now-card";
 import { Reveal } from "@/components/reveal";
-import { RunningGear } from "@/components/running-gear";
 import { Selection } from "@/components/selection";
 import { ToolkitFolder } from "@/components/toolkit-folder";
 import {
-  album,
   avatar,
   email,
   experience,
@@ -77,32 +75,9 @@ export default async function Home() {
     <div className="relative overflow-x-clip">
       <main className="mx-auto w-full max-w-[597px] px-4 pt-[100px]">
         <section id="about" className="row relative">
-          <Reveal className="z-10 max-sm:absolute max-sm:right-0 max-sm:top-0">
-            <a
-              href={album.href}
-              target="_blank"
-              rel="noreferrer"
-              className="block w-[84px] sm:w-[116px]"
-            >
-              <Image
-                src={album.cover}
-                alt={`${album.name} by ${album.artist}, album cover`}
-                width={232}
-                height={232}
-                priority
-                className="rounded"
-              />
-              <span className="mt-2 block text-xs leading-4 text-soft">
-                On repeat
-                <span className="block font-medium text-fg">
-                  {album.name}, {album.artist}
-                </span>
-              </span>
-            </a>
-          </Reveal>
-          <div>
+          <div className="sm:col-start-2">
             <AboutIntro />
-            <Reveal delay={0.3} className="mt-7">
+            <Reveal delay={0.3} className="relative z-10 mt-7">
               <a href={`mailto:${email}`} className="cta">
                 Email me
               </a>
@@ -146,23 +121,25 @@ export default async function Home() {
           </ul>
         </Row>
 
-        <div className="relative">
-          <Row label="Off the clock">
-            <p className="leading-8 text-soft">
-              {offTheClock.map((part) =>
-                typeof part === "string" ? (
-                  part
-                ) : (
-                  <span key={part.word} className="pop dotted-word" tabIndex={0}>
-                    {part.word}
-                    <span aria-hidden className="pop__emoji">{part.emoji}</span>
-                  </span>
-                )
-              )}
-            </p>
-          </Row>
-          <RunningGear />
-        </div>
+        <Row label="Off the clock">
+          <p className="relative leading-8 text-soft">
+            {offTheClock.map((part) =>
+              typeof part === "string" ? (
+                part
+              ) : (
+                <span key={part.word} className="pop dotted-word" tabIndex={0}>
+                  {part.word}
+                  <picture aria-hidden className={`pop__picture pop__picture--${part.kind}`}>
+                    {part.still && (
+                      <source media="(prefers-reduced-motion: reduce)" srcSet={part.still} />
+                    )}
+                    <img src={part.src} alt="" width={part.width} height={part.height} loading="lazy" />
+                  </picture>
+                </span>
+              )
+            )}
+          </p>
+        </Row>
 
         <Row id="team" label="Team">
           <article className="surface group relative flex gap-3 p-4">

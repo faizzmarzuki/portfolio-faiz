@@ -27,7 +27,6 @@ export const intro = {
 export const album = {
   name: "Charm",
   artist: "Clairo",
-  href: "https://open.spotify.com/album/1KNUCVXgIxKUGiuEB8eG0i",
   cover: "https://i.scdn.co/image/ab67616d0000b273193c2fafdce8f116b5ca0a78",
 };
 
@@ -62,16 +61,51 @@ export const experience = [
   },
 ];
 
-/** Strings are plain text; objects are the dotted words that pop an emoji. */
-export const offTheClock: (string | { word: string; emoji: string })[] = [
+type PopPicture = {
+  kind: "photo" | "cutout" | "logo";
+  src: string;
+  /** Unmoving version of a GIF, for visitors who turned animations off. */
+  still?: string;
+  width: number;
+  height: number;
+};
+
+/** Strings are plain text; objects are the dotted words that pop a picture. */
+export const offTheClock: (string | ({ word: string } & PopPicture))[] = [
   "Outside work, I’m ",
-  { word: "always running", emoji: "🏃" },
+  {
+    word: "always running",
+    kind: "photo",
+    src: "https://media.giphy.com/media/l0HlFCT4uNTArsbu0/200w.webp",
+    still: "https://media.giphy.com/media/l0HlFCT4uNTArsbu0/200w_s.gif",
+    width: 200,
+    height: 120,
+  },
   " in my ",
-  { word: "ASICS Metaspeed Sky Tokyo", emoji: "👟" },
+  {
+    word: "ASICS Metaspeed Sky Tokyo",
+    kind: "cutout",
+    src: "/running/shoe-cutout.webp",
+    width: 934,
+    height: 468,
+  },
   ", with ",
-  { word: "Clairo", emoji: "🎧" },
+  {
+    word: "Clairo",
+    kind: "photo",
+    src: "https://media.giphy.com/media/2imDCtfW4Sov6V74Qu/200w.webp",
+    still: "https://media.giphy.com/media/2imDCtfW4Sov6V74Qu/200w_s.gif",
+    width: 200,
+    height: 120,
+  },
   " on repeat. I still blame ",
-  { word: "Blackshot", emoji: "🎮" },
+  {
+    word: "Blackshot",
+    kind: "logo",
+    src: "https://cdn.cloudflare.steamstatic.com/steam/apps/433350/logo.png",
+    width: 640,
+    height: 360,
+  },
   " for getting me into computers.",
 ];
 

@@ -262,22 +262,41 @@ body {
     .folder { --spread: 0.66; }
   }
 
-  /* Words that pop an emoji */
-  .pop { position: relative; cursor: default; }
-  .pop__emoji {
+  /* Words that pop a picture. Small screens centre it over the paragraph so it never leaves the page. */
+  .pop { cursor: default; }
+  .pop__picture {
     pointer-events: none;
     position: absolute;
+    z-index: 20;
     left: 50%;
     bottom: 100%;
-    font-size: 40px;
-    line-height: 1;
+    width: 200px;
     opacity: 0;
     transform: translate(-50%, 14px) rotate(-14deg) scale(0.5);
     transition: transform 0.45s cubic-bezier(0.22, 1.6, 0.36, 1), opacity 0.18s;
   }
-  .pop:is(:hover, :focus) .pop__emoji {
+  .pop__picture img { display: block; width: 100%; height: auto; }
+  .pop__picture--photo img {
+    border: 6px solid #fbfaf6;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 10px 22px rgb(0 0 0 / 0.22);
+  }
+  .pop__picture--cutout { width: 230px; }
+  .pop__picture--cutout img {
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.28)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
+  }
+  /* The logo file has wide empty bands above and below the name. */
+  .pop__picture--logo img {
+    aspect-ratio: 5 / 2;
+    object-fit: cover;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.2));
+  }
+  .pop:is(:hover, :focus) .pop__picture {
     opacity: 1;
-    transform: translate(-50%, -2px) rotate(6deg) scale(1);
+    transform: translate(-50%, -6px) rotate(4deg) scale(1);
+  }
+  @media (min-width: 768px) {
+    .pop { position: relative; white-space: nowrap; }
   }
 
   .footer-name {
@@ -401,56 +420,113 @@ body {
   .chaos [data-reveal] { rotate: none; translate: none; }
 }
 
-/* Bib and shoe: under the text on small screens, floating in the side margins on wide ones. */
+/* Easter egg: album, bib, shoe and medal either side of the About text. Desktop only. */
 .gear {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  margin-top: 28px;
+  display: none; /* Not on phones. */
+}
+.gear__drag {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.28)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
+  user-select: none;
 }
 .gear__item img {
+  display: block;
   width: 100%;
   height: auto;
-  user-select: none;
-  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.22));
+}
+.gear--album {
+  rotate: 4deg;
 }
 .gear--bib {
-  width: 40%;
-  max-width: 190px;
   rotate: -7deg;
 }
-.gear--shoe {
-  width: 50%;
-  max-width: 250px;
-  rotate: -9deg;
+.gear--medal {
+  rotate: 5deg;
 }
-/* Paper lies close to the page, so its shadow is tighter than the bib's. */
-.gear--shoe img {
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.28)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.16));
+.gear--xtep {
+  rotate: -6deg;
 }
-@media (pointer: fine) {
-  .gear__item img {
-    cursor: grab;
+/* White paper edge, cut by hand. */
+.gear--album .gear__cut {
+  position: relative;
+  padding: 6%;
+  background: #fbfaf6;
+  clip-path: polygon(1% 3%, 22% 0, 47% 2%, 71% 0.5%, 98% 2%, 100% 26%, 98.5% 52%, 100% 77%, 98% 99%, 73% 98%, 49% 100%, 24% 98.5%, 2% 100%, 0 74%, 1.8% 49%, 0.3% 25%);
+}
+/* Paper grain and two soft creases over the print. */
+.gear--album .gear__cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(94deg, transparent 61%, rgb(255 255 255 / 0.5) 62%, rgb(0 0 0 / 0.16) 63%, transparent 66%),
+    linear-gradient(3deg, transparent 35%, rgb(255 255 255 / 0.4) 36%, rgb(0 0 0 / 0.14) 37%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 .9 0 0 0 -.28'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+@media (min-width: 640px) {
+  .about-intro {
+    padding-right: 84px; /* Tablets: shorter lines leave room for the right-hand cut-outs. */
   }
-  .gear__item img:active {
-    cursor: grabbing;
+  .gear {
+    position: absolute;
+    z-index: 10;
+    top: 0;
+    left: 0;
+    display: block;
   }
-}
-@media (min-width: 1140px) {
   .gear__item {
     position: absolute;
-    z-index: 1;
+  }
+  .gear--album {
+    left: -152px;
+    top: 4px;
+    width: min(17vw, 132px);
   }
   .gear--bib {
-    width: 190px;
-    right: calc(100% + 36px);
-    bottom: -40px;
+    left: calc(336px + (100vw - 640px) * 0.15);
+    top: 28px;
+    width: min(14.5vw, 132px);
   }
-  .gear--shoe {
-    width: 230px;
-    max-width: none;
-    left: calc(100% + 20px);
-    bottom: -20px;
+  .gear--medal {
+    left: calc(338px + (100vw - 640px) * 0.15);
+    top: 320px;
+    width: min(13.5vw, 122px);
+  }
+  .gear--xtep {
+    left: -168px;
+    top: 350px;
+    width: min(20vw, 150px);
+  }
+}
+@media (min-width: 940px) {
+  .about-intro {
+    padding-right: 0;
+  }
+  .gear--album {
+    left: -164px;
+    top: 4px;
+    width: 132px;
+  }
+  .gear--bib {
+    left: 432px;
+    top: 28px;
+    width: 132px;
+  }
+  .gear--medal {
+    left: 437px;
+    top: 320px;
+    width: 122px;
+  }
+  .gear--xtep {
+    left: -192px;
+    top: 340px;
+    width: 160px;
+  }
+}
+@media (pointer: fine) {
+  .gear__drag {
+    cursor: grab;
+  }
+  .gear__drag:active {
+    cursor: grabbing;
   }
 }

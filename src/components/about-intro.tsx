@@ -5,6 +5,7 @@ import { animate, motion, useMotionValue, useMotionValueEvent } from "framer-mot
 import { useEffect, useRef, useState } from "react";
 import { Cursor } from "@/components/canvas-tools";
 import { Reveal } from "@/components/reveal";
+import { RunningGear } from "@/components/running-gear";
 import { avatar, intro } from "@/constant/const";
 import { clampSize, dragSize, MAX, MIN } from "@/lib/photo-size";
 
@@ -191,7 +192,7 @@ export function AboutIntro() {
   };
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className="about-intro relative">
       <Reveal className="w-fit">
         <motion.div
           ref={photo}
@@ -226,7 +227,9 @@ export function AboutIntro() {
         </motion.div>
       </Reveal>
       <Reveal delay={0.05} className="mt-8">
-        <h1 className="w-fit rounded-full bg-chip px-2.5 py-1 text-sm font-medium">About</h1>
+        <h1 className="w-fit rounded-full bg-chip px-2.5 py-1 text-sm font-medium">
+          About
+        </h1>
       </Reveal>
       <Reveal delay={0.1} className="mt-3">
         <p
@@ -243,6 +246,7 @@ export function AboutIntro() {
           </p>
         </Reveal>
       ))}
+      <RunningGear />
       <motion.div
         aria-hidden
         className={`agent-cursor transition-opacity duration-200 ${here ? "" : "opacity-0"}`}
