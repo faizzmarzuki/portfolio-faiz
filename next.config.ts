@@ -5,9 +5,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "t2.genius.com",
-        port: "",
-        pathname: "/**",
+        hostname: "avatars.githubusercontent.com",
+        pathname: "/u/67745594",
       },
     ],
   },
