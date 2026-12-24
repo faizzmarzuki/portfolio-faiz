@@ -5,7 +5,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { album } from "@/constant/const";
 
-const gear = [
+type Thing = { src: string; alt: string; width: number; height: number; depth: number; className: string };
+
+const gear: Thing[] = [
   { src: album.cover, alt: `${album.name} by ${album.artist}, album cover cut out of paper`, width: 280, height: 280, depth: -10, className: "gear--album" },
   { src: "/running/bib.webp", alt: "Running bib that reads Faiz, always running", width: 320, height: 260, depth: 14, className: "gear--bib" },
   { src: "/running/xtep-cutout.webp", alt: "Xtep running shoe cut out of paper", width: 935, height: 445, depth: 10, className: "gear--xtep" },
@@ -13,6 +15,11 @@ const gear = [
 ];
 
 export function RunningGear() {
+  return <Floaters things={gear} />;
+}
+
+/** Things around the text that drift with the pointer and can be dragged. */
+export function Floaters({ things, className = "" }: { things: Thing[]; className?: string }) {
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const [mouse, setMouse] = useState(false); // Touch keeps scrolling the page instead of dragging.
@@ -30,8 +37,8 @@ export function RunningGear() {
   }, [px, py]);
 
   return (
-    <div className="gear">
-      {gear.map((item, i) => (
+    <div className={`gear ${className}`}>
+      {things.map((item, i) => (
         <Item key={item.src} {...item} px={px} py={py} mouse={mouse} delay={i * 0.07} />
       ))}
     </div>
@@ -46,7 +53,7 @@ function Item({
   mouse,
   delay,
   ...img
-}: (typeof gear)[number] & {
+}: Thing & {
   px: ReturnType<typeof useMotionValue<number>>;
   py: ReturnType<typeof useMotionValue<number>>;
   mouse: boolean;

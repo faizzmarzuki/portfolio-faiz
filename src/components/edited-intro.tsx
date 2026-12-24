@@ -2,23 +2,36 @@
 
 import Image from "next/image";
 import { animate, motion, useMotionValue, useMotionValueEvent } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Cursor } from "@/components/canvas-tools";
 import { Reveal } from "@/components/reveal";
-import { RunningGear } from "@/components/running-gear";
-import { avatar, intro } from "@/constant/const";
+import { avatar, type Copy } from "@/constant/const";
 import { clampSize, dragSize, MAX, MIN } from "@/lib/photo-size";
 
 const START = 56;
+const END = 88;
+const edited = new Set<string>(); // Intros Faiz already shortened this visit.
 const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]]; // Same order as the .selection handles.
-const original = [intro.claim, ...intro.paragraphs];
-const short = [intro.short.claim, ...intro.short.paragraphs];
 const glide = { duration: 0.8, ease: [0.65, 0, 0.35, 1] as const };
 
 type Edit = { index: number; typed: string | null }; // null: the old text is selected.
 
-/** Photo and About text. Faiz's cursor resizes one and shortens the other, once per visit. */
-export function AboutIntro() {
+/** Photo, heading and intro text. Faiz's cursor resizes the photo and shortens the text, once per visit. */
+export function EditedIntro({
+  copy,
+  className = "",
+  decor,
+  children,
+}: {
+  copy: Copy;
+  className?: string;
+  decor?: React.ReactNode;
+  /** Goes between the photo and the text. */
+  children: React.ReactNode;
+}) {
+  const original = useMemo(() => [copy.claim, ...copy.paragraphs], [copy]);
+  const short = useMemo(() => [copy.short.claim, ...copy.short.paragraphs], [copy]);
+  const [done] = useState(() => edited.has(copy.claim));
   const root = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLDivElement>(null);
@@ -26,7 +39,7 @@ export function AboutIntro() {
   const blocks = useRef<(HTMLParagraphElement | null)[]>([]);
   const taken = useRef(false); // The visitor resized the photo, so Faiz leaves it alone.
 
-  const size = useMotionValue(START);
+  const size = useMotionValue(done ? END : START);
   const shiftX = useMotionValue(0);
   const shiftY = useMotionValue(0);
   const x = useMotionValue(0);
@@ -34,7 +47,7 @@ export function AboutIntro() {
 
   const [here, setHere] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [texts, setTexts] = useState(original);
+  const [texts, setTexts] = useState(done ? short : original);
   const [edit, setEdit] = useState<Edit | null>(null);
 
   useMotionValueEvent(size, "change", (v) =>
@@ -42,6 +55,7 @@ export function AboutIntro() {
   );
 
   useEffect(() => {
+    if (done) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setTexts(short);
 
     let gone = false;
@@ -69,7 +83,7 @@ export function AboutIntro() {
       if (taken.current) return;
       setHolding(true);
       await sleep(250);
-      for (const to of [128, 88]) {
+      for (const to of [128, END]) {
         if (taken.current) break;
         const [x0, y0, from] = [x.get(), y.get(), size.get()];
         const run = animate(size, to, {
@@ -120,6 +134,7 @@ export function AboutIntro() {
       setHere(true);
       if (!taken.current) await resize();
       for (let i = 0; i < short.length; i++) await retype(i);
+      edited.add(copy.claim);
       await goTo(drifting());
       setHere(false);
       delete page.dataset.faizBusy;
@@ -136,7 +151,7 @@ export function AboutIntro() {
       observer.disconnect();
       delete page.dataset.faizBusy;
     };
-  }, [size, x, y]);
+  }, [copy, done, short, size, x, y]);
 
   const grab = (e: React.PointerEvent, [sx, sy]: number[]) => {
     if (e.button !== 0) return;
@@ -192,7 +207,7 @@ export function AboutIntro() {
   };
 
   return (
-    <div ref={root} className="about-intro relative">
+    <div ref={root} className={`relative ${className}`}>
       <Reveal className="w-fit">
         <motion.div
           ref={photo}
@@ -215,7 +230,7 @@ export function AboutIntro() {
             aria-label="Photo size"
             aria-valuemin={MIN}
             aria-valuemax={MAX}
-            aria-valuenow={START}
+            aria-valuenow={done ? END : START}
             onKeyDown={onKey}
             className={`selection selection--green selection--resize transition-opacity duration-200 focus-visible:opacity-100 group-hover:opacity-100 ${holding ? "" : "opacity-0"}`}
           >
@@ -226,11 +241,7 @@ export function AboutIntro() {
           </div>
         </motion.div>
       </Reveal>
-      <Reveal delay={0.05} className="mt-8">
-        <h1 className="w-fit rounded-full bg-chip px-2.5 py-1 text-sm font-medium">
-          About
-        </h1>
-      </Reveal>
+      {children}
       <Reveal delay={0.1} className="mt-3">
         <p
           ref={block(0)}
@@ -239,14 +250,14 @@ export function AboutIntro() {
           {text(0)}
         </p>
       </Reveal>
-      {intro.paragraphs.map((_, i) => (
+      {copy.paragraphs.map((_, i) => (
         <Reveal key={i} delay={0.15 + i * 0.05} className="mt-4">
           <p ref={block(i + 1)} className="leading-6 text-soft">
             {text(i + 1)}
           </p>
         </Reveal>
       ))}
-      <RunningGear />
+      {decor}
       <motion.div
         aria-hidden
         className={`agent-cursor transition-opacity duration-200 ${here ? "" : "opacity-0"}`}

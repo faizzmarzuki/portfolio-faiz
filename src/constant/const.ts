@@ -6,14 +6,45 @@ export const LinkedIn = "https://www.linkedin.com/in/faizzmarzuki/";
 export const Twitter = "https://x.com/0x4ca";
 export const Github = "https://github.com/faizzmarzuki";
 
-export const intro = {
+/** Intro text, and what Faiz's cursor retypes it into, line for line. */
+export type Copy = {
+  claim: string;
+  paragraphs: string[];
+  short: { claim: string; paragraphs: string[] };
+};
+
+export const homeIntro: Copy = {
+  claim: "I build software front to back, and I’m going deeper into finance.",
+  paragraphs: [
+    "Software engineer based in Kuala Lumpur. I care about the interface people touch, the API behind it, and the database that has to be right.",
+    "By day I support banking software at Silverlake Axis. After hours I build my own products, and client work as Aztech IT Solutions.",
+  ],
+  short: {
+    claim: "Full stack, going deep into finance.",
+    paragraphs: [
+      "Software engineer based in Kuala Lumpur.",
+      "Banking software by day, my own products by night.",
+    ],
+  },
+};
+
+/** Shown on Home and Work. Covers are 1200x750 in public/work. */
+export const projects = [
+  { name: "Flowt", role: "Product · Full stack · AI testing", cover: "/work/flowt.webp", note: "Coming soon" },
+  { name: "Ladle", role: "Product · Full stack · Recipes", cover: "/work/ladle.webp", note: "Coming soon" },
+  { name: "Foodify", role: "Mobile · Food delivery", cover: "/work/foodify.webp", note: "Coming soon" },
+  { name: "Ordyn", role: "Full stack · Order management", cover: "/work/ordyn.webp", note: "Coming soon" },
+  { name: "Inventra", role: "Full stack · Warehouse management", cover: "/work/inventra.webp", note: "Coming soon" },
+  { name: "PocketHub", role: "UI/UX · Money management", cover: "/work/pockethub.webp", note: "Coming soon" },
+];
+
+export const intro: Copy = {
   claim: "Software Engineer — Full Stack & Finance.",
   paragraphs: [
     "I have an eye for the full stack: the interface people touch, the API behind it, and the database that has to be right.",
     "I got here through online games and my first paid tech job, an AR learning project built in Unity. Before that I was the typical StackOverflow explorer, fixing PHP and HTML with almost no coding background.",
     "Since then I’ve built for companies, and for clients under my own name, Aztech IT Solutions. Now I’m going deeper into the financial domain, supporting banking software at Silverlake Axis.",
   ],
-  /** What Faiz's cursor retypes the text above into, line for line. */
   short: {
     claim: "Full Stack & Finance Engineer.",
     paragraphs: [
@@ -58,6 +89,80 @@ export const experience = [
     role: "Software Engineer",
     years: "2023",
     body: "My first software engineering role after two internships.",
+  },
+];
+
+type Member = {
+  /** A photo, or a one-colour icon drawn in `ink`: light theme first, then dark. */
+  photo: string;
+  ink?: [string, string];
+  name: string;
+  role: string;
+  expertise: string;
+  body: string;
+};
+
+export const team: Member[] = [
+  {
+    photo: avatar,
+    name: "Faiz",
+    role: "Software Engineer",
+    expertise: "Everything",
+    body: "Front end, back end, database, support. If something ships broken, that’s on me. If it works, also me.",
+  },
+  {
+    photo: "/team/eddy.svg",
+    ink: ["#6200d9", "#b388ff"],
+    name: "Eddy",
+    role: "AI QA Engineer at Flowt",
+    expertise: "Testing",
+    body: "Clicks through web apps in a real browser, writes test plans, and works out why a test failed before a release goes out.",
+  },
+  {
+    photo: "/team/lou.svg",
+    ink: ["#0d0d0d", "#ffffff"],
+    name: "Lou",
+    role: "AI Kitchen Helper at Ladle",
+    expertise: "Cooking",
+    body: "Writes recipes, finds swaps for missing ingredients, and answers cooking questions. Won’t talk about anything but food.",
+  },
+];
+
+/** What Eddy's and Lou's cursors say while they wander: some about their job, some about nothing. */
+export const chatter = [
+  {
+    name: "Eddy",
+    color: "#17834a",
+    lines: [
+      "“Works on my machine” is not a test result.",
+      "A flaky test is a bug with good timing.",
+      "I clicked every button here. Twice.",
+      "Test the sad path. Users live there.",
+      "No bug report is complete without the steps.",
+      "Friday deploys build character.",
+      "If nobody tested it, it’s a rumour.",
+      "I resized this window 40 times. You’re welcome.",
+      "Tabs or spaces? I only judge the output.",
+      "Lamps are underrated.",
+      "Dark mode feels like home.",
+    ],
+  },
+  {
+    name: "Lou",
+    color: "#b4490a",
+    lines: [
+      "Salt early, taste often.",
+      "Rest your meat. Rest yourself too.",
+      "Garlic amounts are a suggestion. Double it.",
+      "A sharp knife is safer than a dull one.",
+      "Cold pan, cold oil? Be patient.",
+      "Read the whole recipe first. Please.",
+      "Leftover rice makes the best fried rice.",
+      "Soup is a hug you can spill.",
+      "Forks get too much credit.",
+      "This page could use some sambal.",
+      "Is anyone else hungry?",
+    ],
   },
 ];
 

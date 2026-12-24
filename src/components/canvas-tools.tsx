@@ -11,14 +11,10 @@ import {
   IconSun,
 } from "@tabler/icons-react";
 import Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { SpaceLink, spaces } from "@/components/spaces";
 import { avatar, themeVariables } from "@/constant/const";
-
-const sections = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Work" },
-  { id: "team", label: "Team" },
-];
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -78,29 +74,12 @@ function VisitorCursor() {
   }, [x, y]);
 
   return (
-    <motion.div aria-hidden className="visitor-cursor" style={{ x, y }} hidden={!shown}>
+    <motion.div aria-hidden className="stays-visitor visitor-cursor" style={{ x, y }} hidden={!shown}>
       <div className={`origin-top-left transition-transform ${clickable ? "scale-125" : ""}`}>
         <Cursor name="You" color="#1f7ae0" />
       </div>
     </motion.div>
   );
-}
-
-function useActiveSection() {
-  const [active, setActive] = useState("about");
-  useEffect(() => {
-    // A thin band mid-screen; between two tracked sections the last one stays lit.
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-45% 0px -54% 0px" }
-    );
-    sections.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-  return active;
 }
 
 function VariablesPanel({ target }: { target: "light" | "dark" }) {
@@ -184,14 +163,14 @@ type Point = { x: number; y: number };
 type Draft = Point & { boxX: number; boxY: number };
 const at = ({ x, y }: Point) => ({ left: `calc(50% + ${x}px)`, top: y });
 
-function Comments({ active, onDone }: { active: boolean; onDone: () => void }) {
+function Comments({ path, active, onDone }: { path: string; active: boolean; onDone: () => void }) {
   // shortcut: comments live in memory, add a backend to keep or share them.
-  const [pins, setPins] = useState<(Point & { text: string })[]>([]);
+  const [pins, setPins] = useState<(Point & { text: string; path: string })[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
 
   useEffect(() => {
-    if (!active) setDraft(null);
-  }, [active]);
+    setDraft(null);
+  }, [active, path]);
 
   const place = (e: React.MouseEvent) => {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
@@ -209,13 +188,13 @@ function Comments({ active, onDone }: { active: boolean; onDone: () => void }) {
   const submit = (form: FormData) => {
     const text = String(form.get("comment")).trim();
     if (!text || !draft) return;
-    setPins([...pins, { x: draft.x, y: draft.y, text }]);
+    setPins([...pins, { x: draft.x, y: draft.y, text, path }]);
     onDone();
   };
 
   return (
     <>
-      {pins.map((pin, i) => (
+      {pins.map((pin, i) => pin.path === path && (
         <motion.button
           key={i}
           type="button"
@@ -343,16 +322,20 @@ function GlassLens() {
 }
 
 export function CanvasTools() {
-  const active = useActiveSection();
+  const path = usePathname();
+  const lenis = useRef<Lenis | null>(null);
   const { target, toggle } = useThemeSwitch();
   const [commenting, setCommenting] = useState(false);
   const stopCommenting = useCallback(() => setCommenting(false), []);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const lenis = new Lenis({ autoRaf: true, anchors: true });
-    return () => lenis.destroy();
+    lenis.current = new Lenis({ autoRaf: true, anchors: true });
+    return () => lenis.current?.destroy();
   }, []);
+
+  // A scroll still gliding when the page changed would carry on in the next one.
+  useEffect(() => lenis.current?.scrollTo(scrollY, { immediate: true, force: true }), [path]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -373,7 +356,7 @@ export function CanvasTools() {
 
   return (
     <>
-      <div aria-hidden className="faiz-cursor max-[999px]:hidden">
+      <div aria-hidden className="stays-faiz faiz-cursor max-[999px]:hidden">
         {/* The panel has its own Faiz cursor; never show two. */}
         <div className={`transition-opacity duration-200 ${target ? "opacity-0" : ""}`}>
           <Cursor name="Faiz" color="#8638e5" />
@@ -382,7 +365,7 @@ export function CanvasTools() {
 
       <VisitorCursor />
 
-      <div className="fixed right-4 top-4 z-50 flex gap-2">
+      <div className="stays-tools fixed right-4 top-4 z-50 flex gap-2">
         <div aria-hidden className="panel flex h-9 items-center rounded-full px-1.5">
           <Image src={avatar} alt="" width={24} height={24} className="rounded-full" />
           <span className="-ml-1.5 grid h-6 place-items-center rounded-full bg-[#1f7ae0] px-2 text-[11px] font-medium ring-2 ring-[#2c2c2c]">
@@ -402,22 +385,22 @@ export function CanvasTools() {
       </div>
       <AnimatePresence>{target && <VariablesPanel target={target} />}</AnimatePresence>
 
-      <Comments active={commenting} onDone={stopCommenting} />
+      <Comments path={path} active={commenting} onDone={stopCommenting} />
 
       <motion.nav
         layoutRoot
-        aria-label="Page"
-        className="glass fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit items-center gap-0.5 p-[5px]"
+        aria-label="Pages"
+        className="stays-dock glass fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit items-center gap-0.5 p-[5px]"
       >
         <GlassLens />
-        {sections.map(({ id, label }) => (
-          <a
-            key={id}
-            href={`#${id}`}
+        {spaces.map(({ href, label }) => (
+          <SpaceLink
+            key={href}
+            href={href}
             className="dock-item"
-            aria-current={active === id ? "location" : undefined}
+            aria-current={path === href ? "page" : undefined}
           >
-            {active === id && (
+            {path === href && (
               <motion.span
                 layoutId="dock-ink"
                 className="glass__pill absolute inset-0"
@@ -426,7 +409,7 @@ export function CanvasTools() {
               />
             )}
             <span className="relative">{label}</span>
-          </a>
+          </SpaceLink>
         ))}
         <span className="mx-1 h-5 w-px bg-current opacity-15" />
         <button

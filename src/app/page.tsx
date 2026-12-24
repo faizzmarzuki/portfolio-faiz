@@ -1,206 +1,60 @@
 import Image from "next/image";
-import { unstable_cache } from "next/cache";
-import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from "@tabler/icons-react";
-import { AboutIntro } from "@/components/about-intro";
-import { CanvasTools } from "@/components/canvas-tools";
-import { ChaosButton } from "@/components/chaos-button";
-import { LastPlayed } from "@/components/last-played";
-import { NowCard } from "@/components/now-card";
+import { EditedIntro } from "@/components/edited-intro";
 import { Reveal } from "@/components/reveal";
+import { Floaters } from "@/components/running-gear";
 import { Selection } from "@/components/selection";
-import { ToolkitFolder } from "@/components/toolkit-folder";
-import {
-  avatar,
-  email,
-  experience,
-  Github,
-  LinkedIn,
-  offTheClock,
-  Twitter,
-} from "@/constant/const";
-import { getLastPlayed } from "@/lib/spotify";
+import { SpaceLink } from "@/components/spaces";
+import { WorkGrid } from "@/components/work-grid";
+import { email, experience, homeIntro } from "@/constant/const";
 
-const socials = [
-  { name: "LinkedIn", href: LinkedIn, Icon: IconBrandLinkedin },
-  { name: "GitHub", href: Github, Icon: IconBrandGithub },
-  { name: "X", href: Twitter, Icon: IconBrandX },
+const now = experience[0];
+const size = { alt: "", width: 280, height: 280 };
+const tools = [
+  { ...size, src: "/tools/macbook.webp", depth: -14, className: "left-[11%] top-[14%] w-[110px] -rotate-6" },
+  { ...size, src: "/tools/figma.webp", depth: 10, className: "left-[56%] top-[6%] w-[84px] rotate-6" },
+  { ...size, src: "/tools/claude.webp", depth: 16, className: "left-[79%] top-[29%] w-[92px] rotate-12" },
+  { ...size, src: "/tools/spotify.webp", depth: 12, className: "left-[16%] top-[66%] w-[96px] -rotate-12" },
+  { ...size, src: "/tools/chatgpt.webp", depth: -12, className: "left-[73%] top-[73%] w-[100px] rotate-6" },
 ];
 
-// One answer for every visitor for 5 minutes, to stay inside Spotify's request limit.
-const lastPlayed = unstable_cache(getLastPlayed, ["last-played"], { revalidate: 300 });
-
-async function getWeather() {
-  try {
-    const res = await fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=3.139&longitude=101.687&current=temperature_2m,weather_code",
-      { next: { revalidate: 1800 }, signal: AbortSignal.timeout(3000) }
-    );
-    if (!res.ok) return null;
-    const { temperature_2m: temp, weather_code: code } = (await res.json()).current;
-    const sky =
-      code === 0 ? "clear sky"
-      : code <= 3 ? "some clouds"
-      : code <= 48 ? "fog"
-      : code >= 95 ? "a thunderstorm"
-      : "rain";
-    return `${Math.round(temp)}°C with ${sky} right now`;
-  } catch {
-    return null; // The card simply drops the line.
-  }
-}
-
-function Row({
-  id,
-  label,
-  children,
-}: {
-  id?: string;
-  label: string;
-  children: React.ReactNode;
-}) {
+export default function Home() {
   return (
-    <section id={id} className="row mt-[125px] scroll-mt-24">
-      <Reveal>
-        <h2 className="text-sm font-medium leading-6">{label}</h2>
-      </Reveal>
-      <Reveal delay={0.06}>{children}</Reveal>
-    </section>
-  );
-}
-
-export default async function Home() {
-  const [weather, track] = await Promise.all([getWeather(), lastPlayed()]);
-
-  return (
-    <div className="relative overflow-x-clip">
-      <main className="mx-auto w-full max-w-[597px] px-4 pt-[100px]">
-        <section id="about" className="row relative">
-          <div className="sm:col-start-2">
-            <AboutIntro />
-            <Reveal delay={0.3} className="relative z-10 mt-7">
-              <a href={`mailto:${email}`} className="cta">
-                Email me
-              </a>
+    <main>
+      <section className="relative flex min-h-svh items-center justify-center px-7 pb-32 pt-24">
+        <Floaters things={tools} className="gear--home" />
+        <div className="relative w-full max-w-[370px]">
+          <EditedIntro copy={homeIntro}>
+            <Reveal delay={0.05} className="mt-8 text-[22px] leading-7 tracking-[-0.02em]">
+              <h1>
+                I’m{" "}
+                <span className="relative ml-1.5 inline-block">
+                  Faiz Marzuki
+                  <Selection className="selection--purple !-inset-x-1.5 !-inset-y-0.5" />
+                </span>
+              </h1>
             </Reveal>
-          </div>
-        </section>
-
-        <Row label="Now">
-          <NowCard weather={weather} />
-          {track && <LastPlayed track={track} />}
-        </Row>
-
-        <Row label="Toolkit">
-          <div className="flex justify-center pt-[110px]">
-            <ToolkitFolder />
-          </div>
-        </Row>
-
-        <Row id="experience" label="Experience">
-          <ul className="space-y-8">
-            {experience.map((job) => (
-              <li key={job.company} className="flex gap-3">
-                <Image
-                  src={job.logo}
-                  alt={`${job.company} logo`}
-                  width={32}
-                  height={32}
-                  className="mt-0.5 h-8 w-8 shrink-0 rounded-lg ring-1 ring-line"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-3">
-                    <h3 className="font-medium leading-5">{job.company}</h3>
-                    <span className="h-px flex-1 bg-line" />
-                    <span className="text-sm tabular-nums">{job.years}</span>
-                  </div>
-                  <p className="mt-1 leading-6 text-soft">{job.role}</p>
-                  <p className="mt-1.5 text-sm leading-[21px] text-soft">{job.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Row>
-
-        <Row label="Off the clock">
-          <p className="relative leading-8 text-soft">
-            {offTheClock.map((part) =>
-              typeof part === "string" ? (
-                part
-              ) : (
-                <span key={part.word} className="pop dotted-word" tabIndex={0}>
-                  {part.word}
-                  <picture aria-hidden className={`pop__picture pop__picture--${part.kind}`}>
-                    {part.still && (
-                      <source media="(prefers-reduced-motion: reduce)" srcSet={part.still} />
-                    )}
-                    <img src={part.src} alt="" width={part.width} height={part.height} loading="lazy" />
-                  </picture>
-                </span>
-              )
-            )}
-          </p>
-        </Row>
-
-        <Row id="team" label="Team">
-          <article className="surface group relative flex gap-3 p-4">
-            <Image
-              src={avatar}
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 shrink-0 rounded-full"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between">
-                <h3 className="font-medium leading-6">Faiz</h3>
-                <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-medium">
-                  Everything
-                </span>
-              </div>
-              <p className="text-sm text-soft">Software Engineer</p>
-              <p className="mt-2 text-sm leading-[21px] text-soft">
-                Front end, back end, database, support. If something ships broken,
-                that’s on me. If it works, also me.
-              </p>
-            </div>
-            <Selection
-              label="Card"
-              className="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-            />
-          </article>
-        </Row>
-      </main>
-
-      <footer className="mx-auto max-w-[1360px] px-4 pb-36 pt-40 sm:px-6">
-        <Reveal className="group relative mx-2">
-          <p className="footer-name">Faiz Marzuki</p>
-          <Selection
-            label="Frame 1999"
-            className="selection--purple opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-          />
-        </Reveal>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-6">
-          <div className="flex gap-3">
-            {socials.map(({ name, href, Icon }) => (
-              <a
-                key={name}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={name}
-                className="cta cta--round"
-              >
-                <Icon size={20} stroke={1.8} />
-              </a>
-            ))}
-          </div>
-          <p className="text-sm text-soft">
-            © {new Date().getFullYear()} Faiz Marzuki. <ChaosButton />
-          </p>
+            <Reveal delay={0.08} className="mb-7 mt-3 flex items-center gap-3 text-sm">
+              Currently at
+              <span className="surface flex items-center gap-2 !rounded-xl px-3 py-2 font-medium">
+                <Image src={now.logo} alt="" width={18} height={18} className="rounded" />
+                {now.company}
+              </span>
+            </Reveal>
+          </EditedIntro>
+          <Reveal delay={0.3} className="mt-7 flex gap-3.5">
+            <a href={`mailto:${email}`} className="cta">Email me</a>
+            <SpaceLink href="/work" className="cta cta--blue">Work</SpaceLink>
+          </Reveal>
+          <Reveal delay={0.35} className="mt-3 text-xs text-soft max-sm:hidden">
+            Press <kbd className="rounded bg-chip px-1.5 py-0.5 font-sans font-medium text-fg">C</kbd>{" "}
+            to leave a comment anywhere
+          </Reveal>
         </div>
-      </footer>
+      </section>
 
-      <CanvasTools />
-    </div>
+      <section aria-label="Selected work" className="mx-auto max-w-[1360px] px-4 pt-24 sm:px-6">
+        <WorkGrid fan />
+      </section>
+    </main>
   );
 }

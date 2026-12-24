@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { CanvasTools } from "@/components/canvas-tools";
+import { Footer } from "@/components/footer";
+import { SpaceSwipe } from "@/components/spaces";
+import { TeamCursors } from "@/components/team-cursors";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = localFont({
@@ -34,7 +38,13 @@ export default function RootLayout({
           <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}`}</style>
         </noscript>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
+          <div className="relative overflow-x-clip">
+            {children}
+            <Footer />
+          </div>
+          <TeamCursors />
+          <CanvasTools />
+          <SpaceSwipe />
         </ThemeProvider>
       </body>
     </html>

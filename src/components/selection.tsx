@@ -1,9 +1,9 @@
 /** Figma-style selection outline; the parent must be positioned. */
-export function Selection({ label, className = "" }: { label: string; className?: string }) {
+export function Selection({ label, className = "" }: { label?: string; className?: string }) {
   return (
     <span aria-hidden className={`selection ${className}`}>
       <i /><i /><i /><i />
-      <b>{label}</b>
+      {label && <b>{label}</b>}
     </span>
   );
 }
