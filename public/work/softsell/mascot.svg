@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Softsell — Paper Pal</title>
+  
+  <g transform="translate(5 20) scale(1.2)">
+    <path fill="#FF471B" d="M0 165 42 46C59-3 95-6 147 6L141 42C139 54 142 59 153 63C166 68 186 69 204 69L174 166C170 182 155 185 139 175L130 169C119 162 109 163 99 172C86 184 70 183 58 170C44 155 32 154 19 164C11 170 4 171 0 165ZM149 6 205 67 166 51C159 48 157 46 155 38Z"/>
+    <g fill="#100E10">
+      <ellipse cx="79" cy="74" rx="10" ry="15.3" transform="rotate(14 79 74)"/>
+      <ellipse cx="117" cy="77.5" rx="10" ry="15.3" transform="rotate(14 117 77.5)"/>
+      <path d="M73 109C71 103 79 99 82 105C87 116 101 117 106 107C110 101 118 106 114 112C105 128 80 127 73 109Z"/>
+    </g>
+  </g>
+</svg>

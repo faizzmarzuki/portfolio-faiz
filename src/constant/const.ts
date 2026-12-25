@@ -28,13 +28,13 @@ export const homeIntro: Copy = {
   },
 };
 
-/** Shown on Home and Work. Covers are 1200x750 in public/work. */
-export const projects = [
-  { name: "Flowt", role: "Product · Full stack · AI testing", cover: "/work/flowt.webp", note: "Coming soon" },
-  { name: "Softsell", role: "Product · Full stack · AI product posts", cover: "/work/softsell.webp", note: "Coming soon" },
-  { name: "Ladle", role: "Product · Full stack · Recipes", cover: "/work/ladle.webp", note: "Coming soon" },
-  { name: "everdays.co", role: "Website · 3D · Wedding films", cover: "/work/everdays-logo.webp", note: "Coming soon" },
-  { name: "Foodify", role: "Mobile · Food delivery", cover: "/work/foodify.webp", note: "Coming soon" },
+/** Shown on Home and Work, in the order the project pages link to each other. Covers are 1200x750 in public/work. */
+export const projects: { name: string; role: string; cover: string; note: string; href: string }[] = [
+  { name: "Flowt", role: "Product · Full stack · AI testing", cover: "/work/flowt.webp", note: "2025–26", href: "/work/flowt" },
+  { name: "Softsell", role: "Product · Full stack · AI product posts", cover: "/work/softsell.webp", note: "2026", href: "/work/softsell" },
+  { name: "Ladle", role: "Product · Full stack · Recipes", cover: "/work/ladle.webp", note: "2026", href: "/work/ladle" },
+  { name: "everdays.co", role: "Website · 3D · Wedding films", cover: "/work/everdays-logo.webp", note: "2026", href: "/work/everdays" },
+  { name: "Foodify", role: "Mobile · Food delivery", cover: "/work/foodify.webp", note: "2022–26", href: "/work/foodify" },
 ];
 
 export const intro: Copy = {

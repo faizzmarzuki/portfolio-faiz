@@ -13,7 +13,7 @@ import {
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { SpaceLink, spaces } from "@/components/spaces";
+import { SpaceLink, spaceOf, spaces } from "@/components/spaces";
 import { avatar, themeVariables } from "@/constant/const";
 
 const prefersReducedMotion = () =>
@@ -393,14 +393,14 @@ export function CanvasTools() {
         className="stays-dock glass fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit items-center gap-0.5 p-[5px]"
       >
         <GlassLens />
-        {spaces.map(({ href, label }) => (
+        {spaces.map(({ href, label }, i) => (
           <SpaceLink
             key={href}
             href={href}
             className="dock-item"
-            aria-current={path === href ? "page" : undefined}
+            aria-current={path === href ? "page" : spaceOf(path) === i ? "true" : undefined}
           >
-            {path === href && (
+            {spaceOf(path) === i && (
               <motion.span
                 layoutId="dock-ink"
                 className="glass__pill absolute inset-0"

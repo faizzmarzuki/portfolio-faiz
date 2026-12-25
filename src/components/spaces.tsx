@@ -12,6 +12,10 @@ export const spaces = [
   { href: "/about", label: "About" },
 ];
 
+/** Where a path sits in `spaces`. Pages inside one, like /work/flowt, count as that space. */
+export const spaceOf = (path: string) =>
+  spaces.findIndex(({ href }) => path === href || (href !== "/" && path.startsWith(`${href}/`)));
+
 /** True once the visitor has switched page: the next one slides in complete, without fading in. */
 export const journey = { moved: false };
 
@@ -30,9 +34,9 @@ function useSwitchSpace() {
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (still || !document.startViewTransition) return router.push(href);
 
-      const place = (to: string) => spaces.findIndex((space) => space.href === to);
       const page = document.documentElement;
-      page.dataset.swipe = place(href) > place(path) ? "next" : "previous";
+      const by = spaceOf(href) - spaceOf(path);
+      page.dataset.swipe = by > 0 ? "next" : by < 0 ? "previous" : href === spaces[spaceOf(href)]?.href ? "close" : path === spaces[spaceOf(path)]?.href ? "open" : "next";
       // Starting one while another still slides cuts that one short, so quick clicks all count.
       const slide = (latest = document.startViewTransition(
         () =>
@@ -82,7 +86,10 @@ export function SpaceSwipe() {
 
   useEffect(() => {
     const step = (by: number) => {
-      const next = by && spaces[spaces.findIndex((space) => space.href === path) + by];
+      if (!by) return;
+      const here = spaceOf(path);
+      // Swiping back from a project closes it.
+      const next = by < 0 && spaces[here]?.href !== path ? spaces[here] : spaces[here + by];
       if (next) go(next.href);
     };
     const swipe = createSwipe();

@@ -4,6 +4,7 @@ import { type MotionValue, motion, useReducedMotion, useScroll, useTransform } f
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Selection } from "@/components/selection";
+import { SpaceLink } from "@/components/spaces";
 import { projects } from "@/constant/const";
 
 type Shift = { x: number; y: number; rotate: number };
@@ -62,6 +63,7 @@ function Card({
   role,
   cover,
   note,
+  href,
   shift = { x: 0, y: 0, rotate: 0 },
   dealt,
 }: (typeof projects)[number] & { shift?: Shift; dealt: MotionValue<number> }) {
@@ -72,7 +74,7 @@ function Card({
   const scale = useTransform(dealt, (v) => (flat ? 1 : FAN_SCALE + (1 - FAN_SCALE) * v));
 
   return (
-    <motion.article style={{ x, y, rotate, scale }} className="surface group rounded-[20px] p-2">
+    <motion.article style={{ x, y, rotate, scale }} className="surface group relative rounded-[20px] p-2">
       <div className="relative aspect-square overflow-hidden rounded-xl sm:aspect-[16/10]">
         <Image
           src={cover}
@@ -84,7 +86,10 @@ function Card({
       </div>
       <div className="flex items-center justify-between gap-4 px-2 pb-2 pt-4">
         <div className="min-w-0">
-          <h2 className="font-medium leading-5">{name}</h2>
+          <h2 className="font-medium leading-5">
+            {/* The link stretches over the whole card. */}
+            <SpaceLink href={href} className="after:absolute after:inset-0 after:rounded-[20px]">{name}</SpaceLink>
+          </h2>
           <p className="mt-1 text-sm leading-[18px] text-soft">{role}</p>
         </div>
         <span className="shrink-0 rounded-full bg-chip px-2 py-0.5 text-xs font-medium text-soft">{note}</span>

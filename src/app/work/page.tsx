@@ -10,7 +10,7 @@ export default function Work() {
       <Reveal className="flex justify-between gap-x-10 gap-y-5 max-md:flex-col">
         <h1 className="text-[22px] font-medium leading-7 tracking-[-0.02em]">Selected work</h1>
         <p className="max-w-[351px] leading-6 text-soft">
-          Things I designed, built, or both. Details on each one are on the way.
+          Things I designed, built, or both. Open one to see it in use.
         </p>
       </Reveal>
       <Reveal delay={0.08} className="mt-16 md:mt-[102px]">

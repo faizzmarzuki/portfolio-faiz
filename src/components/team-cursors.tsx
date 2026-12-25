@@ -67,7 +67,7 @@ function Wanderer({ index, spots }: { index: number; spots: (Spot | null)[] }) {
   return (
     <motion.div
       aria-hidden
-      className={`pointer-events-none fixed left-0 top-0 z-20 transition-opacity duration-300 ${here ? "" : "opacity-0"}`}
+      className={`team-cursor pointer-events-none fixed left-0 top-0 z-20 transition-opacity duration-300 ${here ? "" : "opacity-0"}`}
       style={{ x, y, viewTransitionName: `cursor-${index}` }}
     >
       <Cursor name={name} color={color} />
