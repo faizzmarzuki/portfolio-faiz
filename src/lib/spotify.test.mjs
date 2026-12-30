@@ -27,6 +27,15 @@ test("returns the newest song that visitors can play", async () => {
   assert.deepEqual(await getLastPlayed(), { uri: "spotify:track:bags", name: "bags", artist: "A, B" });
 });
 
+test("skips plays made by the site's own player", async () => {
+  setUp();
+  let items = [song("replayed"), { ...song("chosen"), context: { type: "playlist" } }];
+  globalThis.fetch = async () => Response.json({ access_token: "abc", items });
+  assert.equal((await getLastPlayed()).name, "chosen");
+  items = [song("replayed")];
+  assert.equal((await getLastPlayed()).name, "replayed");
+});
+
 test("an expired sign-in or an empty history gives null", async () => {
   setUp();
   globalThis.fetch = async () => new Response("{}", { status: 400 });
