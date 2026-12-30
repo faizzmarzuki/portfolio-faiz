@@ -36,13 +36,24 @@ function loadApi() {
   }));
 }
 
-export function LastPlayed({ track }: { track: Track }) {
+export function LastPlayed() {
+  // undefined while asking, null when Spotify has no answer.
+  const [track, setTrack] = useState<Track | null>();
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<Controller | null>(null);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
 
+  // Asked from the browser: a song saved inside the page would be the one from an earlier visit.
   useEffect(() => {
+    fetch("/api/last-played")
+      .then((res) => (res.ok ? res.json() : null))
+      .then(setTrack, () => setTrack(null));
+  }, []);
+
+  const uri = track?.uri;
+  useEffect(() => {
+    if (!uri) return;
     let gone = false;
     const waiting = new AbortController();
     // Spotify swaps this element for its iframe, so React must not own it.
@@ -50,7 +61,7 @@ export function LastPlayed({ track }: { track: Track }) {
 
     loadApi().then((spotify) => {
       if (gone) return;
-      spotify.createController(slot, { uri: track.uri, width: "100%", height: 80 }, (c) => {
+      spotify.createController(slot, { uri, width: "100%", height: 80 }, (c) => {
         if (gone) return c.destroy();
         player.current = c;
         c.addListener("ready", () => {
@@ -79,7 +90,9 @@ export function LastPlayed({ track }: { track: Track }) {
       player.current = null;
       host.current?.replaceChildren();
     };
-  }, [track.uri]);
+  }, [uri]);
+
+  if (track === null) return null;
 
   const Icon = playing ? IconPlayerPauseFilled : IconPlayerPlayFilled;
   return (
@@ -88,7 +101,7 @@ export function LastPlayed({ track }: { track: Track }) {
       {/* A dark page would paint white corners behind the light iframe. */}
       <div ref={host} className="h-20 [color-scheme:light]" />
       {/* Reveal animates an ancestor, which would trap a fixed button inside this card. */}
-      {ready && createPortal(
+      {ready && track && createPortal(
         <button
           data-song
           type="button"

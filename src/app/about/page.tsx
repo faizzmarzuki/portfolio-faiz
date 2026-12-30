@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { unstable_cache } from "next/cache";
 import { EditedIntro } from "@/components/edited-intro";
 import { LastPlayed } from "@/components/last-played";
 import { NowCard } from "@/components/now-card";
@@ -15,12 +14,8 @@ import {
   offTheClock,
   team,
 } from "@/constant/const";
-import { getLastPlayed } from "@/lib/spotify";
 
 export const metadata: Metadata = { title: "About — Faiz Marzuki" };
-
-// One answer for every visitor for 5 minutes, to stay inside Spotify's request limit.
-const lastPlayed = unstable_cache(getLastPlayed, ["last-played"], { revalidate: 300 });
 
 async function getWeather() {
   try {
@@ -62,7 +57,7 @@ function Row({
 }
 
 export default async function About() {
-  const [weather, track] = await Promise.all([getWeather(), lastPlayed()]);
+  const weather = await getWeather();
 
   return (
     <main className="mx-auto w-full max-w-[597px] px-4 pt-[100px]">
@@ -85,7 +80,7 @@ export default async function About() {
 
       <Row label="Now">
         <NowCard weather={weather} />
-        {track && <LastPlayed track={track} />}
+        <LastPlayed />
       </Row>
 
       <Row label="Toolkit">
