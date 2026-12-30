@@ -93,13 +93,16 @@ export default async function About() {
         <ul className="space-y-8">
           {experience.map((job) => (
             <li key={job.company} className="flex gap-3">
-              <Image
-                src={job.logo}
-                alt={`${job.company} logo`}
-                width={32}
-                height={32}
-                className="mt-0.5 h-8 w-8 shrink-0 rounded-lg ring-1 ring-line"
-              />
+              {/* Without a secret this is no link. A plain one, since /aztech is a static page outside the app. */}
+              <a href={job.secret} className="shrink-0 cursor-default self-start rounded-lg">
+                <Image
+                  src={job.logo}
+                  alt={`${job.company} logo`}
+                  width={32}
+                  height={32}
+                  className="mt-0.5 h-8 w-8 shrink-0 rounded-lg ring-1 ring-line"
+                />
+              </a>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-3">
                   <h3 className="font-medium leading-5">{job.company}</h3>

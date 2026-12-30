@@ -61,7 +61,17 @@ export const album = {
   cover: "https://i.scdn.co/image/ab67616d0000b273193c2fafdce8f116b5ca0a78",
 };
 
-export const experience = [
+type Job = {
+  logo: string;
+  /** Easter egg: where a click on the logo goes. */
+  secret?: string;
+  company: string;
+  role: string;
+  years: string;
+  body: string;
+};
+
+export const experience: Job[] = [
   {
     logo: "/logos/silverlake-axis.png",
     company: "Silverlake Axis",
@@ -70,7 +80,8 @@ export const experience = [
     body: "Supporting financial applications, and learning how banking systems work from the inside.",
   },
   {
-    logo: "/logos/aztech.png",
+    logo: "/aztech/icon-192.png",
+    secret: "/aztech",
     company: "Aztech IT Solutions",
     role: "Founder & Freelance Software Engineer",
     years: "2023–Now",
