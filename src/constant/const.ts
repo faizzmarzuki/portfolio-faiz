@@ -35,6 +35,7 @@ export const projects: { name: string; role: string; cover: string; note: string
   { name: "Ladle", role: "Product · Full stack · Recipes", cover: "/work/ladle.webp", note: "2026", href: "/work/ladle" },
   { name: "everdays.co", role: "Website · 3D · Wedding films", cover: "/work/everdays-logo.webp", note: "2026", href: "/work/everdays" },
   { name: "Foodify", role: "Mobile · Food delivery", cover: "/work/foodify.webp", note: "2022–26", href: "/work/foodify" },
+  { name: "Codex Continue", role: "Mac app · Menu bar · AI coding", cover: "/work/codex-continue.webp", note: "2026", href: "/work/codex-continue" },
 ];
 
 export const intro: Copy = {

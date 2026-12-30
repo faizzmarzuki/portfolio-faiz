@@ -47,7 +47,7 @@ export function Results({ rows }: { rows: { number: string; text: string }[] }) 
   return (
     <dl>
       {rows.map(({ number, text }) => (
-        <div key={number} className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline border-b border-line py-4 last:border-0">
+        <div key={text} className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline border-b border-line py-4 last:border-0">
           <dt className="text-[22px] font-medium tracking-[-0.02em] text-fg">{number}</dt>
           <dd className="text-sm">{text}</dd>
         </div>
