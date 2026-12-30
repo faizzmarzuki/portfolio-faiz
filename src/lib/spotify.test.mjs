@@ -28,31 +28,25 @@ test("returns the newest song that visitors can play", async () => {
   assert.deepEqual(await getLastPlayed(), { uri: "spotify:track:bags", name: "bags", artist: "A, B", now: false });
 });
 
-test("skips plays made by the site's own player", async () => {
+test("follows Faiz's own plays and skips repeats by the site's player", async () => {
   setUp();
-  let items = [song("replayed"), { ...song("chosen"), context: { type: "playlist" } }];
-  globalThis.fetch = async () => Response.json({ access_token: "abc", items });
-  assert.equal((await getLastPlayed()).name, "chosen");
-  items = [song("replayed")];
-  assert.equal((await getLastPlayed()).name, "replayed");
-});
-
-test("the song playing now wins, unless this site is playing it", async () => {
-  setUp();
-  const playing = { is_playing: true, currently_playing_type: "track", context: { type: "playlist" }, item: song("live").track };
-  const ask = async (current) => {
+  const from = (name) => ({ ...song(name), context: { type: "playlist" } });
+  const on = (play, is_playing = true) => ({ is_playing, currently_playing_type: "track", context: play.context ?? null, item: play.track });
+  const ask = async (current, items) => {
     globalThis.fetch = async (url) =>
       url.includes("currently-playing")
         ? current ? Response.json(current) : new Response(null, { status: 204 })
-        : Response.json({ access_token: "abc", items: [{ ...song("last"), context: {} }] });
+        : Response.json({ access_token: "abc", items });
     const { name, now } = await getLastPlayed();
     return `${name} ${now}`;
   };
-  assert.equal(await ask(playing), "live true");
-  assert.equal(await ask({ ...playing, context: null }), "last false");
-  assert.equal(await ask({ ...playing, is_playing: false }), "last false");
-  assert.equal(await ask({ ...playing, currently_playing_type: "episode", item: null }), "last false");
-  assert.equal(await ask(null), "last false");
+  assert.equal(await ask(on(from("a")), [from("b")]), "a true");
+  assert.equal(await ask(on(song("a")), [from("b")]), "a true", "started on its own");
+  assert.equal(await ask(on(song("a"), false), [from("b")]), "a false", "paused");
+  assert.equal(await ask(on(song("a")), [song("a"), from("b")]), "a true", "already in the history while it plays");
+  assert.equal(await ask(on(song("old")), [song("old"), from("b"), song("old")]), "b false", "the site repeats an old song");
+  assert.equal(await ask({ is_playing: true, currently_playing_type: "episode", context: null, item: null }, [from("b")]), "b false");
+  assert.equal(await ask(null, [song("old"), from("b"), song("old")]), "b false");
 });
 
 test("an expired sign-in or an empty history gives null", async () => {

@@ -5,7 +5,7 @@ type Song = { uri: string; name: string; is_local: boolean; artists: { name: str
 type Played = { items: { context: object | null; track: Song }[] };
 type Playing = { is_playing: boolean; context: object | null; currently_playing_type: string; item: Song | null };
 
-// The song playing on Faiz's Spotify, else the last one played, or null when it is not set up or not reachable.
+// The song on in Faiz's Spotify, playing or paused, else the last one played, or null when it is not set up or not reachable.
 export async function getLastPlayed(): Promise<Track | null> {
   const {
     SPOTIFY_CLIENT_ID: id,
@@ -38,26 +38,29 @@ export async function getLastPlayed(): Promise<Track | null> {
       ask("recently-played?limit=50"),
     ]);
 
-    // The player on this site also plays on Faiz's account when Faiz opens the page, always without a context
-    // (playlist, album...). Counting those plays would keep the same song forever.
-    // shortcut: a song Faiz starts on its own can lack a context too and is skipped, compare with the shown song if that matters.
-    if (current?.is_playing && current.context && current.currently_playing_type === "track" && current.item && !current.item.is_local)
-      return toTrack(current.item, true);
-
     if (!recent.ok) throw new Error(`recently played answered ${recent.status}`);
-    // Local files have no Spotify page, so visitors could not play them.
-    const songs = ((await recent.json()) as Played).items.filter((i) => !i.track.is_local);
-    const last = (songs.find((i) => i.context) ?? songs[0])?.track;
-    return last ? toTrack(last, false) : null;
+
+    // Newest first. Local files have no Spotify page, so visitors could not play them.
+    const plays = [
+      ...(current?.currently_playing_type === "track" && current.item ? [{ context: current.context, track: current.item }] : []),
+      ...((await recent.json()) as Played).items,
+    ].filter((play) => !play.track.is_local);
+    // The player on this site also plays on Faiz's account when Faiz opens the page: always without a context (playlist,
+    // album...), and always a song from before. Counting those repeats would keep the same song forever.
+    // shortcut: a recent song Faiz starts again on its own looks the same and is skipped, it needs a list of shown songs to tell.
+    const song = plays.find(
+      ({ context, track }, i) => context || !plays.slice(i + 1).some((older) => older.track.uri === track.uri)
+    )?.track;
+    return song
+      ? {
+          uri: song.uri,
+          name: song.name,
+          artist: song.artists.map((a) => a.name).join(", "),
+          now: !!current?.is_playing && current.item?.uri === song.uri,
+        }
+      : null;
   } catch (error) {
     console.error("Spotify:", error instanceof Error ? error.message : error);
     return null;
   }
 }
-
-const toTrack = (song: Song, now: boolean): Track => ({
-  uri: song.uri,
-  name: song.name,
-  artist: song.artists.map((a) => a.name).join(", "),
-  now,
-});
