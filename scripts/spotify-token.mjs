@@ -52,7 +52,7 @@ const server = createServer(async (req, res) => {
 
 server.listen(8888, "127.0.0.1", () => {
   const query = new URLSearchParams({
-    client_id: id, response_type: "code", redirect_uri, state, scope: "user-read-recently-played",
+    client_id: id, response_type: "code", redirect_uri, state, scope: "user-read-recently-played user-read-currently-playing",
     show_dialog: "true", // names the signed-in account, with a link to switch
   });
   console.log(`Open this link and allow access:\n\nhttps://accounts.spotify.com/authorize?${query}\n`);

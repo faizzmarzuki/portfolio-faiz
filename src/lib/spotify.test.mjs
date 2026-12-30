@@ -22,9 +22,10 @@ test("returns the newest song that visitors can play", async () => {
   globalThis.fetch = async (url, init) => {
     if (url.includes("/api/token")) return Response.json({ access_token: "abc" });
     assert.equal(init.headers.Authorization, "Bearer abc");
+    if (url.includes("currently-playing")) return new Response("{}", { status: 403 });
     return Response.json({ items: [song("local", true), song("bags")] });
   };
-  assert.deepEqual(await getLastPlayed(), { uri: "spotify:track:bags", name: "bags", artist: "A, B" });
+  assert.deepEqual(await getLastPlayed(), { uri: "spotify:track:bags", name: "bags", artist: "A, B", now: false });
 });
 
 test("skips plays made by the site's own player", async () => {
@@ -34,6 +35,24 @@ test("skips plays made by the site's own player", async () => {
   assert.equal((await getLastPlayed()).name, "chosen");
   items = [song("replayed")];
   assert.equal((await getLastPlayed()).name, "replayed");
+});
+
+test("the song playing now wins, unless this site is playing it", async () => {
+  setUp();
+  const playing = { is_playing: true, currently_playing_type: "track", context: { type: "playlist" }, item: song("live").track };
+  const ask = async (current) => {
+    globalThis.fetch = async (url) =>
+      url.includes("currently-playing")
+        ? current ? Response.json(current) : new Response(null, { status: 204 })
+        : Response.json({ access_token: "abc", items: [{ ...song("last"), context: {} }] });
+    const { name, now } = await getLastPlayed();
+    return `${name} ${now}`;
+  };
+  assert.equal(await ask(playing), "live true");
+  assert.equal(await ask({ ...playing, context: null }), "last false");
+  assert.equal(await ask({ ...playing, is_playing: false }), "last false");
+  assert.equal(await ask({ ...playing, currently_playing_type: "episode", item: null }), "last false");
+  assert.equal(await ask(null), "last false");
 });
 
 test("an expired sign-in or an empty history gives null", async () => {

@@ -43,19 +43,38 @@ export function LastPlayed() {
   const player = useRef<Controller | null>(null);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const started = useRef(false);
+  const busy = useRef(false);
 
   // Asked from the browser: a song saved inside the page would be the one from an earlier visit.
   useEffect(() => {
-    fetch("/api/last-played")
-      .then((res) => (res.ok ? res.json() : null))
-      .then(setTrack, () => setTrack(null));
+    const ask = () => {
+      if (document.hidden || busy.current) return; // Never swap the song a visitor is listening to.
+      fetch("/api/last-played")
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+        .then((next: Track | null) => {
+          if (!busy.current) setTrack((shown) => next ?? shown ?? null);
+        });
+    };
+    ask();
+    const clock = setInterval(ask, 30_000);
+    document.addEventListener("visibilitychange", ask);
+    return () => {
+      clearInterval(clock);
+      document.removeEventListener("visibilitychange", ask);
+    };
   }, []);
 
   const uri = track?.uri;
+  const now = track?.now;
   useEffect(() => {
     if (!uri) return;
     let gone = false;
     const waiting = new AbortController();
+    // Only the first song starts by itself, and none while Faiz listens: on Faiz's own screen it would cut that music off.
+    if (now || started.current) waiting.abort();
+    started.current = true;
     // Spotify swaps this element for its iframe, so React must not own it.
     const slot = host.current!.appendChild(document.createElement("div"));
 
@@ -66,9 +85,10 @@ export function LastPlayed() {
         player.current = c;
         c.addListener("ready", () => {
           setReady(true);
-          c.play();
+          if (!waiting.signal.aborted) c.play();
         });
         c.addListener("playback_update", ({ data }) => {
+          busy.current = !data.isPaused;
           setPlaying(!data.isPaused);
           if (!data.isPaused) waiting.abort(); // It started: never restart it after a pause.
         });
@@ -88,8 +108,10 @@ export function LastPlayed() {
       waiting.abort();
       player.current?.destroy();
       player.current = null;
+      busy.current = false;
       host.current?.replaceChildren();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` turning off must not reload the same song.
   }, [uri]);
 
   if (track === null) return null;
@@ -97,7 +119,7 @@ export function LastPlayed() {
   const Icon = playing ? IconPlayerPauseFilled : IconPlayerPlayFilled;
   return (
     <div className="surface mt-3 p-4">
-      <p className="mb-3 text-sm text-soft">Last played on my Spotify</p>
+      <p className="mb-3 text-sm text-soft">{now ? "Playing now on my Spotify" : "Last played on my Spotify"}</p>
       {/* A dark page would paint white corners behind the light iframe. */}
       <div ref={host} className="h-20 [color-scheme:light]" />
       {/* Reveal animates an ancestor, which would trap a fixed button inside this card. */}
