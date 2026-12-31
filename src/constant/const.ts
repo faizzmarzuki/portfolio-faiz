@@ -175,6 +175,31 @@ export const chatter = [
       "Is anyone else hungry?",
     ],
   },
+  {
+    name: "Pal",
+    color: "#cf3208",
+    lines: [
+      "Tell a story first. Sell later.",
+      "Nobody shares an advert. They share a feeling.",
+      "Five short posts beat one long one.",
+      "If the first line is boring, there is no second line.",
+      "Write like you’re texting a friend.",
+      "The link goes last. Always last.",
+      "I’m made of paper. Please, no water.",
+      "“Buy now” is not a personality.",
+      "One honest flaw sells better than ten claims.",
+      "I read this page out loud. Good flow.",
+      "Soft sell, hard work.",
+    ],
+  },
+];
+
+/** Faiz's cursor tells these in turn. */
+export const facts = [
+  "I was born in Johor.",
+  "I’m a descendant of Javanese people.",
+  "I loved drawing as a child.",
+  "I dreamed of becoming an architect.",
 ];
 
 type PopPicture = {

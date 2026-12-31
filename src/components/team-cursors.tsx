@@ -1,12 +1,12 @@
 "use client";
 
-import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion";
+import { animate, motion, useMotionValue } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Cursor } from "@/components/canvas-tools";
+import { Cursor, Speech } from "@/components/canvas-tools";
 import { chatter } from "@/constant/const";
-import { pickLine, pickSpot, type Spot } from "@/lib/roam";
+import { pickLine, pickSpot, ROOM, type Spot } from "@/lib/roam";
 
-/** Eddy and Lou wander the screen and say what they think. Desktop only, off with reduced motion. */
+/** Eddy, Lou and Pal wander the screen and say what they think. Desktop only, off with reduced motion. */
 export function TeamCursors() {
   const spots = useRef<(Spot | null)[]>(chatter.map(() => null));
   const [on, setOn] = useState(false);
@@ -33,8 +33,13 @@ function Wanderer({ index, spots }: { index: number; spots: (Spot | null)[] }) {
     let gone = false;
     const sleep = (ms: number) =>
       new Promise<void>((done) => setTimeout(() => !gone && done(), ms)); // Never resumes once gone.
-    const next = () =>
-      (spots[index] = pickSpot(innerWidth, innerHeight, spots.find((_, i) => i !== index) ?? null));
+    const next = () => {
+      const others = spots.filter((spot, i): spot is Spot => spot !== null && i !== index);
+      const faiz = document.querySelector(".faiz-cursor")!.getBoundingClientRect();
+      // On the right half Faiz's bubble opens to the left.
+      others.push({ x: faiz.left > innerWidth / 2 ? faiz.right - ROOM.width : faiz.left, y: faiz.top });
+      return (spots[index] = pickSpot(innerWidth, innerHeight, others));
+    };
 
     const wander = async () => {
       await sleep(3000 + index * 3500); // Take turns arriving.
@@ -71,20 +76,7 @@ function Wanderer({ index, spots }: { index: number; spots: (Spot | null)[] }) {
       style={{ x, y, viewTransitionName: `cursor-${index}` }}
     >
       <Cursor name={name} color={color} />
-      <AnimatePresence>
-        {line && (
-          <motion.p
-            className="absolute left-4 top-10 w-max max-w-[240px] origin-top-left rounded-2xl rounded-tl-sm px-3 py-2 text-sm leading-5 text-white shadow-lg"
-            style={{ background: color }}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.2 }}
-          >
-            {line}
-          </motion.p>
-        )}
-      </AnimatePresence>
+      <Speech line={line} color={color} />
     </motion.div>
   );
 }

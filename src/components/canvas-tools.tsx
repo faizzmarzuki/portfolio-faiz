@@ -14,7 +14,7 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { SpaceLink, spaceOf, spaces } from "@/components/spaces";
-import { avatar, themeVariables } from "@/constant/const";
+import { avatar, facts, themeVariables } from "@/constant/const";
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,6 +34,76 @@ export function Cursor({ name, color }: { name?: string; color: string }) {
         </span>
       )}
     </span>
+  );
+}
+
+/** What a cursor says, in a bubble under its name. `flip` opens it to the left. */
+export function Speech({ line, color, flip = false }: { line: string | null; color: string; flip?: boolean }) {
+  return (
+    <AnimatePresence>
+      {line && (
+        <motion.p
+          className={`absolute top-10 w-max max-w-[240px] rounded-2xl px-3 py-2 text-sm leading-5 text-white shadow-lg ${flip ? "right-0 origin-top-right rounded-tr-sm" : "left-4 origin-top-left rounded-tl-sm"}`}
+          style={{ background: color }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={{ duration: 0.2 }}
+        >
+          {line}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
+
+const RESTS = [0.14, 0.34, 0.5, 0.7, 0.86]; // Where `drift` in globals.css stands still.
+
+/** Faiz's cursor drifts along the margins and stops at each rest to tell a fact. Desktop only. */
+function FaizCursor({ away }: { away: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [said, setSaid] = useState<{ line: string; flip: boolean } | null>(null);
+
+  useEffect(() => {
+    let gone = false;
+    const sleep = (ms: number) =>
+      new Promise<void>((done) => setTimeout(() => !gone && done(), ms)); // Never resumes once gone.
+
+    const tell = async () => {
+      for (let n = 0; ; ) {
+        // None on small screens or with reduced motion.
+        const drift = ref.current!.getAnimations().find((a) => (a as CSSAnimation).animationName === "drift");
+        const { progress, duration } = drift?.effect?.getComputedTiming() ?? {};
+        if (!drift || progress == null) {
+          await sleep(2000);
+          continue;
+        }
+        const rest = RESTS.find((at) => at > progress) ?? RESTS[0] + 1;
+        await sleep((rest - progress) * Number(duration) + 100);
+        const box = ref.current!.getBoundingClientRect();
+        if (!box.width || getComputedStyle(ref.current!).opacity !== "1") continue; // Editing the intro.
+        const line = facts[n++ % facts.length];
+        drift.pause();
+        setSaid({ line, flip: box.left > innerWidth / 2 });
+        await sleep(2200 + line.length * 45);
+        setSaid(null);
+        drift.play();
+      }
+    };
+    tell();
+    return () => {
+      gone = true;
+    };
+  }, []);
+
+  return (
+    <div ref={ref} aria-hidden className="stays-faiz faiz-cursor max-[999px]:hidden">
+      {/* The panel has its own Faiz cursor; never show two. */}
+      <div className={`transition-opacity duration-200 ${away ? "opacity-0" : ""}`}>
+        <Cursor name="Faiz" color="#8638e5" />
+        <Speech line={said?.line ?? null} flip={said?.flip} color="#8638e5" />
+      </div>
+    </div>
   );
 }
 
@@ -356,12 +426,7 @@ export function CanvasTools() {
 
   return (
     <>
-      <div aria-hidden className="stays-faiz faiz-cursor max-[999px]:hidden">
-        {/* The panel has its own Faiz cursor; never show two. */}
-        <div className={`transition-opacity duration-200 ${target ? "opacity-0" : ""}`}>
-          <Cursor name="Faiz" color="#8638e5" />
-        </div>
-      </div>
+      <FaizCursor away={target !== null} />
 
       <VisitorCursor />
 
