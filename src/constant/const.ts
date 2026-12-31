@@ -137,6 +137,14 @@ export const team: Member[] = [
     expertise: "Cooking",
     body: "Writes recipes, finds swaps for missing ingredients, and answers cooking questions. Won’t talk about anything but food.",
   },
+  {
+    photo: "/team/pal.svg",
+    ink: ["#ff471b", "#ff6a45"],
+    name: "Pal",
+    role: "AI Storyteller at Softsell",
+    expertise: "Stories",
+    body: "Turns an affiliate link and a true story into five connected Threads posts, and saves the link for last. Made of paper.",
+  },
 ];
 
 /** What Eddy's and Lou's cursors say while they wander: some about their job, some about nothing. */

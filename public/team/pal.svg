@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -12 215 215">
+<mask id="face" maskUnits="userSpaceOnUse" x="-5" y="-12" width="215" height="215"><path fill="#fff" d="M-5-12h215v215H-5z"/><ellipse cx="79" cy="74" rx="10" ry="15.3" transform="rotate(14 79 74)"/><ellipse cx="117" cy="77.5" rx="10" ry="15.3" transform="rotate(14 117 77.5)"/><path d="M73 109C71 103 79 99 82 105C87 116 101 117 106 107C110 101 118 106 114 112C105 128 80 127 73 109Z"/></mask>
+<path mask="url(#face)" d="M0 165 42 46C59-3 95-6 147 6L141 42C139 54 142 59 153 63C166 68 186 69 204 69L174 166C170 182 155 185 139 175L130 169C119 162 109 163 99 172C86 184 70 183 58 170C44 155 32 154 19 164C11 170 4 171 0 165ZM149 6 205 67 166 51C159 48 157 46 155 38Z"/>
+</svg>
